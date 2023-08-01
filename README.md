@@ -99,7 +99,7 @@ Export the verification key:
 snarkjs zkey export verificationkey verify_0001.zkey verification_key.json
 ```
 
-### 2.4.3. Generating a Proof
+#### 2.4.3. Generating a Proof
 
 Once the witness is computed and the trusted setup is already executed, we can **generate a zk-proof** associated to the circuit and the witness:
 
