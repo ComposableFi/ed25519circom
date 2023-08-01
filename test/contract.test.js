@@ -240,18 +240,18 @@ describe("Verifier Contract", () => {
   //   });
   // })
   
-  it("should be to able to query calldata for returned id", async() => {
-    const id = '1de8eec0-5b8e-4a32-a5dc-c7a5fae5bd16';
-    const options = {
-      method: 'GET',
-      url: `http://3.23.60.176:4000/proof/${id}`
-    }
+  // it("should be to able to query calldata for returned id", async() => {
+  //   const id = '1de8eec0-5b8e-4a32-a5dc-c7a5fae5bd16';
+  //   const options = {
+  //     method: 'GET',
+  //     url: `http://3.23.60.176:4000/proof/${id}`
+  //   }
 
-    const response = await axios.request(options);
-    console.log(response.data);
-    expect(response.data !== undefined);
-    expect (response.data.calldata !== undefined);
-  })
+  //   const response = await axios.request(options);
+  //   console.log(response.data);
+  //   expect(response.data !== undefined);
+  //   expect (response.data.calldata !== undefined);
+  // })
 
   it("should be able to verify valid proof", async() => {
     const a = ["0x2c152847192bbc68704d841847be59f26151e69b5174746b1db7b8d8df2f7640", "0x2a488d51057b3f023b053da4ef12e3c7160854dd869275c0dbf0a15cf63fe471"]
