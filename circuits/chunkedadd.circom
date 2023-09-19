@@ -58,6 +58,7 @@ template ChunkedAdd(m, n, base){
 
 // This function assumes m>=n
 template ChunkedAdderIrregular(m, n, base){
+    assert(m >= n);
     signal input a[m];
     signal input b[n];
     signal psum[m];
@@ -68,10 +69,14 @@ template ChunkedAdderIrregular(m, n, base){
 
     for (var i = 0; i < n ; i++){
         psum[i] <== a[i] + b[i];
+        // Ensure that each addition result is within range
+        assert(psum[i] < power);
     }
 
     for (var i = n; i < m ; i++){
         psum[i] <== a[i];
+         // Ensure that each addition result is within range
+        assert(psum[i] < power);
     }
 
     carry[0] <== 0;
@@ -79,6 +84,8 @@ template ChunkedAdderIrregular(m, n, base){
     for (var i = 0; i < m; i++){
         sum[i] <-- (psum[i] + carry[i]) % power;
         carry[i + 1] <-- (psum[i] + carry[i]) \ power;
+        // Ensure that the carry mechanism and final sum values are within range
+        assert((psum[i] + carry[i]) < (power * 2));
         psum[i] + carry[i] === carry[i + 1] * power + sum[i];
     }
     sum[m] <== carry[m];
@@ -95,3 +102,5 @@ template ChunkedAdderIrregular(m, n, base){
 function calculateNumOutputs(m, n, base) {
   return m + (n \ base) + 1;
 }
+
+component main = ChunkedAdderIrregular(4,4,2);

@@ -130,6 +130,7 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     for (i=0; i<n; i++){
       vsum = vsum + pp[i][j];
     }
+    assert(vsum < power);
     sum[j] <== vsum;
   }
   
@@ -138,8 +139,11 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     out[j] <-- (sum[j] + carry[j]) % power;
     carry[j+1] <-- (sum[j] + carry[j]) \ power;
     //Note: removing this line does not change the no of constraints
+    // Ensure that the carry mechanism and final sum values are within range
+    assert((sum[j] + carry[j]) < (power * 2));
     sum[j]+carry[j] === carry[j+1] * power + out[j];
   }
+  assert(carry[m + n - 1] < power);
   out[m+n-1] <-- carry[m+n-1];
 
   component lt[m+n];
@@ -149,4 +153,3 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     out[i] * lt[i].out === out[i];
   }
 }
-

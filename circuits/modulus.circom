@@ -283,7 +283,7 @@ template ModulusWith252c(n) {
       adder.in[1][i] <== sub.out[i];
     }
 
-    adder.in[0][252] <== 0;
+    adder.in[0][i] <== 0;
     adder.in[1][252] <== sub.out[i];
 
     mod2pfinal = ModulusAgainst2Q();

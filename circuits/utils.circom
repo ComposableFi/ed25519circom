@@ -1,5 +1,6 @@
 pragma circom 2.0.0;
 
+
 function SplitFn(in, n, m) {
     return [in % (1 << n), (in \ (1 << n)) % (1 << m)];
 }
@@ -218,6 +219,9 @@ function prod(n, k, a, b) {
 // p is a prime
 // computes a^e mod p
 function mod_exp(n, k, a, p, e) {
+    assert(k * n <= 500);
+    assert(k >= 1);
+    assert(p[k-1] > 0);
     var eBits[500]; // length is k * n
     for (var i = 0; i < k; i++) {
         for (var j = 0; j < n; j++) {
