@@ -42,12 +42,12 @@ template InverseModulo(nBits){
   var i;
   //REALLY UGLY CODE COMING UP
 
-  pow0=square(nBits);
+  pow0=squareMod25519(nBits);
   for(i=0;i<nBits;i++){
     pow0.in[i] <== in[i];
   }
 
-  pow1=multred(255,nBits);
+  pow1=multredMod25519(255,nBits);
   for(i=0;i<255;i++){
     pow1.in1[i] <== pow0.out[i];
   }
@@ -55,12 +55,12 @@ template InverseModulo(nBits){
     pow1.in2[i] <== in[i];
   }
 
-  pow2=square(255);
+  pow2=squareMod25519(255);
   for(i=0;i<255;i++){
     pow2.in[i] <== pow1.out[i];
   }
 
-  pow3=multred(255,nBits);
+  pow3=multredMod25519(255,nBits);
   for(i=0;i<255;i++){
     pow3.in1[i] <== pow2.out[i];
   }
@@ -68,12 +68,12 @@ template InverseModulo(nBits){
     pow3.in2[i] <== in[i];
   }
 
-  pow4=power2(3);
+  pow4=power2Mod25519(3);
   for(i=0;i<255;i++){
     pow4.in[i] <== pow3.out[i];
   }
 
-  pow5=multred(255,255);
+  pow5=multredMod25519(255,255);
   for(i=0;i<255;i++){
     pow5.in1[i] <== pow4.out[i];
   }
@@ -81,12 +81,12 @@ template InverseModulo(nBits){
     pow5.in2[i] <== pow3.out[i];
   }
 
-  pow6=square(255);
+  pow6=squareMod25519(255);
   for(i=0;i<255;i++){
     pow6.in[i] <== pow5.out[i];
   }
 
-  pow7=multred(255,nBits);
+  pow7=multredMod25519(255,nBits);
   for(i=0;i<255;i++){
     pow7.in1[i] <== pow6.out[i];
   }
@@ -94,12 +94,12 @@ template InverseModulo(nBits){
     pow7.in2[i] <== in[i];
   }
 
-  pow8=power2(7);
+  pow8=power2Mod25519(7);
   for(i=0;i<255;i++){
     pow8.in[i] <== pow7.out[i];
   }
 
-  pow9=multred(255,255);
+  pow9=multredMod25519(255,255);
   for(i=0;i<255;i++){
     pow9.in1[i] <== pow8.out[i];
   }
@@ -107,12 +107,12 @@ template InverseModulo(nBits){
     pow9.in2[i] <== pow7.out[i];
   }
 
-  pow10=square(255);
+  pow10=squareMod25519(255);
   for(i=0;i<255;i++){
     pow10.in[i] <== pow9.out[i];
   }
 
-  pow11=multred(255,nBits);
+  pow11=multredMod25519(255,nBits);
   for(i=0;i<255;i++){
     pow11.in1[i] <== pow10.out[i];
   }
@@ -120,12 +120,12 @@ template InverseModulo(nBits){
     pow11.in2[i] <== in[i];
   }
 
-  pow12=power2(15);
+  pow12=power2Mod25519(15);
   for(i=0;i<255;i++){
     pow12.in[i] <== pow11.out[i];
   }
 
-  pow13=multred(255,255);
+  pow13=multredMod25519(255,255);
   for(i=0;i<255;i++){
     pow13.in1[i] <== pow12.out[i];
   }
@@ -133,12 +133,12 @@ template InverseModulo(nBits){
     pow13.in2[i] <== pow11.out[i];
   }
 
-  pow14=square(255);
+  pow14=squareMod25519(255);
   for(i=0;i<255;i++){
     pow14.in[i] <== pow13.out[i];
   }
 
-  pow15=multred(255,nBits);
+  pow15=multredMod25519(255,nBits);
   for(i=0;i<255;i++){
     pow15.in1[i] <== pow14.out[i];
   }
@@ -146,12 +146,12 @@ template InverseModulo(nBits){
     pow15.in2[i] <== in[i];
   }
 
-  pow16=power2(31);
+  pow16=power2Mod25519(31);
   for(i=0;i<255;i++){
     pow16.in[i] <== pow15.out[i];
   }
 
-  pow17=multred(255,255);
+  pow17=multredMod25519(255,255);
   for(i=0;i<255;i++){
     pow17.in1[i] <== pow16.out[i];
   }
@@ -159,12 +159,12 @@ template InverseModulo(nBits){
     pow17.in2[i] <== pow15.out[i];
   }
 
-  pow18=power2(62);
+  pow18=power2Mod25519(62);
   for(i=0;i<255;i++){
     pow18.in[i] <== pow17.out[i];
   }
 
-  pow19=multred(255,255);
+  pow19=multredMod25519(255,255);
   for(i=0;i<255;i++){
     pow19.in1[i] <== pow18.out[i];
   }
@@ -172,12 +172,12 @@ template InverseModulo(nBits){
     pow19.in2[i] <== pow17.out[i];
   }
 
-  pow20=square(255);
+  pow20=squareMod25519(255);
   for(i=0;i<255;i++){
     pow20.in[i] <== pow19.out[i];
   }
 
-  pow21=multred(255,nBits);
+  pow21=multredMod25519(255,nBits);
   for(i=0;i<255;i++){
     pow21.in1[i] <== pow20.out[i];
   }
@@ -185,12 +185,12 @@ template InverseModulo(nBits){
     pow21.in2[i] <== in[i];
   }
 
-  pow22=power2(125);
+  pow22=power2Mod25519(125);
   for(i=0;i<255;i++){
     pow22.in[i] <== pow21.out[i];
   }
 
-  pow23=multred(255,255);
+  pow23=multredMod25519(255,255);
   for(i=0;i<255;i++){
     pow23.in1[i] <== pow22.out[i];
   }
@@ -198,17 +198,17 @@ template InverseModulo(nBits){
     pow23.in2[i] <== pow21.out[i];
   }
 
-  pow24=square(255);
+  pow24=squareMod25519(255);
   for(i=0;i<255;i++){
     pow24.in[i] <== pow23.out[i];
   }
 
-  pow25=square(255);
+  pow25=squareMod25519(255);
   for(i=0;i<255;i++){
     pow25.in[i] <== pow24.out[i];
   }
 
-  pow26=multred(255,nBits);
+  pow26=multredMod25519(255,nBits);
   for(i=0;i<255;i++){
     pow26.in1[i] <== pow25.out[i];
   }
@@ -216,17 +216,17 @@ template InverseModulo(nBits){
     pow26.in2[i] <== in[i];
   }
 
-  pow27=square(255);
+  pow27=squareMod25519(255);
   for(i=0;i<255;i++){
     pow27.in[i] <== pow26.out[i];
   }
 
-  pow28=square(255);
+  pow28=squareMod25519(255);
   for(i=0;i<255;i++){
     pow28.in[i] <== pow27.out[i];
   }
 
-  pow29=multred(255,nBits);
+  pow29=multredMod25519(255,nBits);
   for(i=0;i<255;i++){
     pow29.in1[i] <== pow28.out[i];
   }
@@ -234,12 +234,12 @@ template InverseModulo(nBits){
     pow29.in2[i] <== in[i];
   }
 
-  pow30=square(255);
+  pow30=squareMod25519(255);
   for(i=0;i<255;i++){
     pow30.in[i] <== pow29.out[i];
   }
 
-  pow31=multred(255,nBits);
+  pow31=multredMod25519(255,nBits);
   for(i=0;i<255;i++){
     pow31.in1[i] <== pow30.out[i];
   }
@@ -253,7 +253,7 @@ template InverseModulo(nBits){
 
 }
 
-template square(nBits){
+template squareMod25519(nBits){
   signal input in[nBits];
   signal output out[255];
   component intermediate;
@@ -273,14 +273,14 @@ template square(nBits){
   }
 }
 
-template power2(k){
+template power2Mod25519(k){
   signal input in[255];
   signal output out[255];
   component sq[k];
   var i;
   var j;
   for(i=0;i<k;i++){
-    sq[i] = square(255);
+    sq[i] = squareMod25519(255);
   }
   for(i=0;i<255;i++){
     sq[0].in[i] <== in[i];
@@ -295,7 +295,7 @@ template power2(k){
   }
 }
 
-template multred(a,b){
+template multredMod25519(a,b){
   signal input in1[a];
   signal input in2[b];
   signal output out[255];
