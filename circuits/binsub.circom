@@ -24,5 +24,7 @@ template BinSub(nBits) {
 
   for (i=0; i<nBits; i++) {
     out[i] <== addWithComplement.out[i];
+    // Fail on Underflow
+    assert(out[i] >= 0);
   }
 }

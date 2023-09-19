@@ -102,5 +102,3 @@ template ChunkedAdderIrregular(m, n, base){
 function calculateNumOutputs(m, n, base) {
   return m + (n \ base) + 1;
 }
-
-component main = ChunkedAdderIrregular(4,4,2);
