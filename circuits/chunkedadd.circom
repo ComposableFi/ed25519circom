@@ -48,6 +48,8 @@ template ChunkedAdd(m, n, base){
   for (i = m; i < numOutputs-1; i++) {
     out[i] <-- carry[i] % power;
     carry[i + 1] <-- carry[i] \ power;
+     // Ensure that the intermediate carry and out values stay within range
+    assert((psum[i] + carry[i]) < (power * 2));
   }
 
   out[numOutputs-1] <== carry[numOutputs-1];
