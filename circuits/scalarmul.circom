@@ -143,16 +143,11 @@ template ScalarMul(){
     component lastSel = Multiplexor2();
     s[0] ==> lastSel.sel;
     
-    for(i=0;i<3;i++){
-        finaladder.R[0][i] ==> lastSel.in[0][0][i]; 
-        finaladder.R[1][i] ==> lastSel.in[0][1][i];
-        finaladder.R[2][i] ==> lastSel.in[0][2][i]; 
-        finaladder.R[3][i] ==> lastSel.in[0][3][i];
-
-        bits[253].addOut[0][i] ==> lastSel.in[1][0][i];
-        bits[253].addOut[1][i] ==> lastSel.in[1][1][i];
-        bits[253].addOut[2][i] ==> lastSel.in[1][2][i];
-        bits[253].addOut[3][i] ==> lastSel.in[1][3][i];
+    for (var i = 0; i < 3; i++) {
+        for (var j = 0; j < 4; j++) {
+            finaladder.R[j][i] ==> lastSel.in[0][j][i];
+            bits[253].addOut[j][i] ==> lastSel.in[1][j][i];
+        }
     }
 
     for(var i = 0; i < 3; i++){
@@ -161,3 +156,5 @@ template ScalarMul(){
         }
     }
 }
+
+component main = ScalarMul();
