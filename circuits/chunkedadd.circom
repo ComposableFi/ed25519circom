@@ -32,12 +32,16 @@ template ChunkedAdd(m, n, base){
     }
 
     psum[j] <== acc;
+    // Ensure that the partial sum stays within the specified range
+    assert(acc < power);
   }
   
   carry[0] <== 0;
   for (i = 0; i < m; i++){
     out[i] <-- (psum[i] + carry[i]) % power;
     carry[i + 1] <-- (psum[i] + carry[i]) \ power;
+    // Ensure that the intermediate carry and out values stay within range
+    assert((psum[i] + carry[i]) < (power * 2));
     psum[i] + carry[i] === carry[i + 1] * power + out[i];
   }
 
