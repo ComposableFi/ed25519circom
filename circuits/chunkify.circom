@@ -3,6 +3,8 @@ pragma circom 2.0.0;
 include "../node_modules/circomlib/circuits/bitify.circom";
 
 template Chunkify(n, chunkSize) {
+  assert(chunkSize > 0);
+  assert(n >= chunkSize);
   signal input in[n];
   var numChunks = calcChunks(n, chunkSize);
   signal output out[numChunks];
