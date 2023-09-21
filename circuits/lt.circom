@@ -29,6 +29,3 @@ template LessThanBounded(base) {
   out <-- in[0] < in[1];
   out * (out - 1) === 0;
 }
-
-
-component main = LessThanPower(252);
