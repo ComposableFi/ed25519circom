@@ -44,6 +44,7 @@ template BinAdd(nBits){
 // }
 
 template BinAddIrregular(mBits, nBits) {
+    assert(nBits > 0);
     assert(mBits > nBits);
 
     signal input in1[mBits];
