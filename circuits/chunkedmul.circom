@@ -152,6 +152,6 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
   for(i = 0; i< m+n; i++) {
     lt[i] = LessThanPower(base);
     lt[i].in <== out[i];
-    out[i] * lt[i].out === out[i];
+    lt[i].out === 1;
   }
 }
