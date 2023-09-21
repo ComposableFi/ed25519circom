@@ -240,7 +240,7 @@ function mod_exp(n, k, a, p, e) {
     for (var i = k * n - 1; i >= 0; i--) {
         // square, if bit is 1
         if (eBits[i] == 1) {
-            var temp[200]; // length 2 * k
+            var temp[2 * k]; // length 2 * k
             temp = prod(n, k, out, a);
             var temp2[2][k];
             temp2 = long_div(n, k, temp, p);
@@ -249,7 +249,7 @@ function mod_exp(n, k, a, p, e) {
 
         // square, unless we're at the end
         if (i > 0) {
-            var temp[200]; // length 2 * k
+            var temp[2 * k]; // length 2 * k
             temp = prod(n, k, out, out);
             var temp2[2][k];
             temp2 = long_div(n, k, temp, p);
