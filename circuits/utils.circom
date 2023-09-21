@@ -28,8 +28,8 @@ function long_gt(n, k, a, b) {
 // b has k registers
 // a >= b
 function long_sub(n, k, a, b) {
-    var diff[100];
-    var borrow[100];
+    var diff[k];
+    var borrow[k];
     for (var i = 0; i < k; i++) {
         if (i == 0) {
            if (a[i] >= b[i]) {
