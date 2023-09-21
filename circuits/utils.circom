@@ -171,7 +171,7 @@ function short_div(n, k, a, b) {
 // adapted from BigMulShortLong and LongToShortNoEndCarry2 witness computation
 function prod(n, k, a, b) {
     // first compute the intermediate values. taken from BigMulShortLong
-    var prod_val[100]; // length is 2 * k - 1
+    var prod_val[2 * k - 1]; // length is 2 * k - 1
     for (var i = 0; i < 2 * k - 1; i++) {
         prod_val[i] = 0;
         if (i < k) {
@@ -188,7 +188,7 @@ function prod(n, k, a, b) {
     // now do a bunch of carrying to make sure registers not overflowed. taken from LongToShortNoEndCarry2
     var out[100]; // length is 2 * k
 
-    var split[100][3]; // first dimension has length 2 * k - 1
+    var split[2 * k - 1][3]; // first dimension has length 2 * k - 1
     for (var i = 0; i < 2 * k - 1; i++) {
         split[i] = SplitThreeFn(prod_val[i], n, n, n);
     }
