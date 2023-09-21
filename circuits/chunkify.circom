@@ -32,9 +32,5 @@ template Chunkify(n, chunkSize) {
 }
 
 function calcChunks(n, chunkSize) {
-  var numChunks = n\chunkSize;
-  if (n % chunkSize != 0) {
-    numChunks++;
-  }
-  return numChunks;
+  return (n + chunkSize - 1) / chunkSize;
 }
