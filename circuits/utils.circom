@@ -268,6 +268,7 @@ function mod_exp(n, k, a, p, e) {
 // if a == 0 mod p, returns 0
 // else computes inv = a^(p-2) mod p
 function mod_inv(n, k, a, p) {
+    assert(k * n <= 500);
     var isZero = 1;
     for (var i = 0; i < k; i++) {
         if (a[i] != 0) {
