@@ -9,7 +9,7 @@ template BinSub(nBits) {
   var i;
   component add1ToFlipped = BinAdd(nBits);
 
-  add1ToFlipped.in[0][0] <== 1 + in[1][0] - 2*in[1][0];
+  add1ToFlipped.in[0][0] <== 1 - in[1][0];
   add1ToFlipped.in[1][0] <== 1;
   for (i=1; i<nBits; i++) {
     add1ToFlipped.in[0][i] <== 1 + in[1][i] - 2*in[1][i];
