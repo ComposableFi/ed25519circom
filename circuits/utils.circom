@@ -223,7 +223,7 @@ function mod_exp(n, k, a, p, e) {
     assert(k * n <= 500);
     assert(k >= 1);
     assert(p[k-1] > 0);
-    var eBits[500]; // length is k * n
+    var eBits[k * n]; // length is k * n
     for (var i = 0; i < k; i++) {
         for (var j = 0; j < n; j++) {
             eBits[j + n * i] = (e[i] >> j) & 1;
