@@ -186,7 +186,7 @@ function prod(n, k, a, b) {
     }
 
     // now do a bunch of carrying to make sure registers not overflowed. taken from LongToShortNoEndCarry2
-    var out[100]; // length is 2 * k
+    var out[2 * k]; // length is 2 * k
 
     var split[2 * k - 1][3]; // first dimension has length 2 * k - 1
     for (var i = 0; i < 2 * k - 1; i++) {
