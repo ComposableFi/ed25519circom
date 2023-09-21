@@ -275,15 +275,15 @@ function mod_inv(n, k, a, p) {
         }
     }
     if (isZero == 1) {
-        var ret[100];
+        var ret[k];
         for (var i = 0; i < k; i++) {
             ret[i] = 0;
         }
         return ret;
     }
 
-    var pCopy[100];
-    for (var i = 0; i < 100; i++) {
+    var pCopy[k];
+    for (var i = 0; i < k; i++) {
         if (i < k) {
             pCopy[i] = p[i];
         } else {
@@ -291,15 +291,15 @@ function mod_inv(n, k, a, p) {
         }
     }
 
-    var two[100];
-    for (var i = 0; i < 100; i++) {
+    var two[k];
+    for (var i = 0; i < k; i++) {
         two[i] = 0;
     }
     two[0] = 2;
 
-    var pMinusTwo[100];
+    var pMinusTwo[k];
     pMinusTwo = long_sub(n, k, pCopy, two); // length k
-    var out[100];
+    var out[k];
     out = mod_exp(n, k, a, pCopy, pMinusTwo);
     return out;
 }
