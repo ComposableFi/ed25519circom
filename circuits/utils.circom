@@ -230,7 +230,7 @@ function mod_exp(n, k, a, p, e) {
         }
     }
 
-    var out[100]; // length is k
+    var out[k]; // length is k
     for (var i = 0; i < 100; i++) {
         out[i] = 0;
     }
@@ -242,7 +242,7 @@ function mod_exp(n, k, a, p, e) {
         if (eBits[i] == 1) {
             var temp[200]; // length 2 * k
             temp = prod(n, k, out, a);
-            var temp2[2][100];
+            var temp2[2][k];
             temp2 = long_div(n, k, temp, p);
             out = temp2[1];
         }
@@ -251,7 +251,7 @@ function mod_exp(n, k, a, p, e) {
         if (i > 0) {
             var temp[200]; // length 2 * k
             temp = prod(n, k, out, out);
-            var temp2[2][100];
+            var temp2[2][k];
             temp2 = long_div(n, k, temp, p);
             out = temp2[1];
         }
