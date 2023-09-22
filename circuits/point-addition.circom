@@ -129,22 +129,13 @@ template DoublePt(){
     signal input P[4][3];
     signal output out_2P[4][3];
     component double = PointAdd();
-    var i;
-    for(i=0;i<3;i++){
-        double.P[0][i] <== P[0][i];
-        double.P[1][i] <== P[1][i];
-        double.P[2][i] <== P[2][i];
-        double.P[3][i] <== P[3][i];
+     var i, j;
 
-        double.Q[0][i] <== P[0][i];
-        double.Q[1][i] <== P[1][i];
-        double.Q[2][i] <== P[2][i];
-        double.Q[3][i] <== P[3][i];
-    }
-    for(i=0;i<3;i++){
-        double.R[0][i] ==> out_2P[0][i];
-        double.R[1][i] ==> out_2P[1][i];
-        double.R[2][i] ==> out_2P[2][i];
-        double.R[3][i] ==> out_2P[3][i];
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 3; j++) {
+            double.P[i][j] <== P[i][j];
+            double.Q[i][j] <== P[i][j];
+            double.R[i][j] ==> out_2P[i][j];
+        }
     }
 }
