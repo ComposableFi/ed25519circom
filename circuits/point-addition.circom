@@ -130,7 +130,6 @@ template DoublePt(){
     signal output out_2P[4][3];
     component double = PointAdd();
      var i, j;
-
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
             double.P[i][j] <== P[i][j];

@@ -55,7 +55,7 @@ function long_sub(n, k, a, b) {
 // a is a n-bit scalar
 // b has k registers
 function long_scalar_mult(n, k, a, b) {
-    var out[k];
+    var out[k+1];
     for (var i = 0; i < k; i++) {
         out[i] = 0;
         var temp = out[i] + (a * b[i]);
