@@ -129,11 +129,16 @@ template DoublePt(){
     signal input P[4][3];
     signal output out_2P[4][3];
     component double = PointAdd();
-     var i, j;
+    var i, j;
     for (i = 0; i < 4; i++) {
         for (j = 0; j < 3; j++) {
             double.P[i][j] <== P[i][j];
             double.Q[i][j] <== P[i][j];
+        }
+    }
+    // Ensure all inputs are initialized before accessing outputs
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 3; j++) {
             double.R[i][j] ==> out_2P[i][j];
         }
     }
