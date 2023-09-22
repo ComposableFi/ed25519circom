@@ -74,28 +74,6 @@ template PointAdd(){
         T_1T_2_d.in2[i] <== constant_d[i];
         T_1T_2_neg_d.in2[i] <== constant_neg_d[i];
     }
-    // component mod_X_1X_2 = ModulusWith25519Chunked51(2*5);
-    // component mod_Y_1Y_2 = ModulusWith25519Chunked51(2*5);
-    // component mod_X_1Y_2 = ModulusWith25519Chunked51(2*5);
-    // component mod_X_2Y_1 = ModulusWith25519Chunked51(2*5);
-    // component mod_Z_1Z_2 = ModulusWith25519Chunked51(2*5);
-
-    // for(i=0;i<2*5;i++){
-    //     mod_X_1X_2.a[i] <== X_1X_2.out[i];
-    //     mod_Y_1Y_2.a[i] <== Y_1Y_2.out[i];
-    //     mod_X_1Y_2.a[i] <== X_1Y_2.out[i];
-    //     mod_X_2Y_1.a[i] <== X_2Y_1.out[i];
-    //     mod_Z_1Z_2.a[i] <== Z_1Z_2.out[i];
-    // }
-
-
-    // component mod_T_1T_2_d = ModulusWith25519Chunked51(2*5+5);
-    // component mod_T_1T_2_neg_d = ModulusWith25519Chunked51(2*5+5);
-
-    // for(i=0;i<2*5+5;i++){
-    //     mod_T_1T_2_d.a[i] <== T_1T_2_d.out[i];
-    //     mod_T_1T_2_neg_d.a[i] <== T_1T_2_neg_d.out[i];
-    // }
 
     component e_add = ChunkedAdd(6,2,base);
     component f_add = ChunkedAdderIrregular(9,6,base);
