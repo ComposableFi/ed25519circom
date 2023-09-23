@@ -1,17 +1,15 @@
 pragma circom 2.0.0;
 
 function SplitFn(in, n, m) {
-    // Split the input into two parts, but be aware that bits above n+m will be dropped.
     return [in % (1 << n), (in \ (1 << n)) % (1 << m)];
 }
 
 function SplitThreeFn(in, n, m, k) {
-    // Split the input into three parts, but be aware that bits above n+m will be dropped.
     return [in % (1 << n), (in \ (1 << n)) % (1 << m), (in \ (1 << n + m)) % (1 << k)];
 }
 
 // 1 if true, 0 if false
-function long_gt(k, a, b) {
+function long_gt(n, k, a, b) {
     for (var i = k - 1; i >= 0; i--) {
         if (a[i] > b[i]) {
             return 1;
@@ -28,8 +26,8 @@ function long_gt(k, a, b) {
 // b has k registers
 // a >= b
 function long_sub(n, k, a, b) {
-    var diff[k];
-    var borrow[k];
+    var diff[100];
+    var borrow[100];
     for (var i = 0; i < k; i++) {
         if (i == 0) {
            if (a[i] >= b[i]) {
@@ -55,9 +53,11 @@ function long_sub(n, k, a, b) {
 // a is a n-bit scalar
 // b has k registers
 function long_scalar_mult(n, k, a, b) {
-    var out[k+1];
-    for (var i = 0; i < k; i++) {
+    var out[100];
+    for (var i = 0; i < 100; i++) {
         out[i] = 0;
+    }
+    for (var i = 0; i < k; i++) {
         var temp = out[i] + (a * b[i]);
         out[i] = temp % (1 << n);
         out[i + 1] = out[i + 1] + temp \ (1 << n);
@@ -128,10 +128,10 @@ function short_div_norm(n, k, a, b) {
       qhat = (1 << n) - 1;
    }
 
-   var mult[k+1] = long_scalar_mult(n, k, qhat, b);
-   if (long_gt(k + 1, mult, a) == 1) {
+   var mult[100] = long_scalar_mult(n, k, qhat, b);
+   if (long_gt(n, k + 1, mult, a) == 1) {
       mult = long_sub(n, k + 1, mult, b);
-      if (long_gt(k + 1, mult, a) == 1) {
+      if (long_gt(n, k + 1, mult, a) == 1) {
          return qhat - 2;
       } else {
          return qhat - 1;
@@ -144,14 +144,15 @@ function short_div_norm(n, k, a, b) {
 // n bits per register
 // a has k + 1 registers
 // b has k registers
+// assumes leading digit of b is non-zero
 // 0 <= a < (2**n) * b
 function short_div(n, k, a, b) {
    var scale = (1 << n) \ (1 + b[k - 1]);
 
    // k + 2 registers now
-   var norm_a[k+2] = long_scalar_mult(n, k + 1, scale, a);
+   var norm_a[200] = long_scalar_mult(n, k + 1, scale, a);
    // k + 1 registers now
-   var norm_b[k+2] = long_scalar_mult(n, k, scale, b);
+   var norm_b[200] = long_scalar_mult(n, k, scale, b);
 
    var ret;
    if (norm_b[k] != 0) {
@@ -168,7 +169,7 @@ function short_div(n, k, a, b) {
 // adapted from BigMulShortLong and LongToShortNoEndCarry2 witness computation
 function prod(n, k, a, b) {
     // first compute the intermediate values. taken from BigMulShortLong
-    var prod_val[2 * k - 1]; // length is 2 * k - 1
+    var prod_val[100]; // length is 2 * k - 1
     for (var i = 0; i < 2 * k - 1; i++) {
         prod_val[i] = 0;
         if (i < k) {
@@ -183,9 +184,9 @@ function prod(n, k, a, b) {
     }
 
     // now do a bunch of carrying to make sure registers not overflowed. taken from LongToShortNoEndCarry2
-    var out[2 * k]; // length is 2 * k
+    var out[100]; // length is 2 * k
 
-    var split[2 * k - 1][3]; // first dimension has length 2 * k - 1
+    var split[100][3]; // first dimension has length 2 * k - 1
     for (var i = 0; i < 2 * k - 1; i++) {
         split[i] = SplitThreeFn(prod_val[i], n, n, n);
     }
@@ -217,38 +218,35 @@ function prod(n, k, a, b) {
 // p is a prime
 // computes a^e mod p
 function mod_exp(n, k, a, p, e) {
-    assert(k * n <= 500);
-    assert(k >= 1);
-    assert(p[k-1] > 0);
-    var eBits[k * n]; // length is k * n
+    var eBits[500]; // length is k * n
     for (var i = 0; i < k; i++) {
         for (var j = 0; j < n; j++) {
             eBits[j + n * i] = (e[i] >> j) & 1;
         }
     }
 
-    var out[k]; // length is k
-    for (var i = 1; i < 100; i++) {
+    var out[100]; // length is k
+    for (var i = 0; i < 100; i++) {
         out[i] = 0;
     }
     out[0] = 1;
 
     // repeated squaring
     for (var i = k * n - 1; i >= 0; i--) {
-        // square, if bit is 1
+        // multiply by a if bit is 0
         if (eBits[i] == 1) {
-            var temp[2 * k]; // length 2 * k
+            var temp[200]; // length 2 * k
             temp = prod(n, k, out, a);
-            var temp2[2][k];
+            var temp2[2][100];
             temp2 = long_div(n, k, temp, p);
             out = temp2[1];
         }
 
         // square, unless we're at the end
         if (i > 0) {
-            var temp[2 * k]; // length 2 * k
+            var temp[200]; // length 2 * k
             temp = prod(n, k, out, out);
-            var temp2[2][k];
+            var temp2[2][100];
             temp2 = long_div(n, k, temp, p);
             out = temp2[1];
         }
@@ -265,7 +263,6 @@ function mod_exp(n, k, a, p, e) {
 // if a == 0 mod p, returns 0
 // else computes inv = a^(p-2) mod p
 function mod_inv(n, k, a, p) {
-    assert(k * n <= 500);
     var isZero = 1;
     for (var i = 0; i < k; i++) {
         if (a[i] != 0) {
@@ -273,15 +270,15 @@ function mod_inv(n, k, a, p) {
         }
     }
     if (isZero == 1) {
-        var ret[k];
+        var ret[100];
         for (var i = 0; i < k; i++) {
             ret[i] = 0;
         }
         return ret;
     }
 
-    var pCopy[k];
-    for (var i = 0; i < k; i++) {
+    var pCopy[100];
+    for (var i = 0; i < 100; i++) {
         if (i < k) {
             pCopy[i] = p[i];
         } else {
@@ -289,15 +286,15 @@ function mod_inv(n, k, a, p) {
         }
     }
 
-    var two[k];
-    for (var i = 0; i < k; i++) {
+    var two[100];
+    for (var i = 0; i < 100; i++) {
         two[i] = 0;
     }
     two[0] = 2;
 
-    var pMinusTwo[k];
+    var pMinusTwo[100];
     pMinusTwo = long_sub(n, k, pCopy, two); // length k
-    var out[k];
+    var out[100];
     out = mod_exp(n, k, a, pCopy, pMinusTwo);
     return out;
 }
