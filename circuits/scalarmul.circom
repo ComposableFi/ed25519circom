@@ -154,5 +154,3 @@ template ScalarMul(){
         }
     }
 }
-
-component main = ScalarMul();
