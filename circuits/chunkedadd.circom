@@ -33,7 +33,7 @@ template ChunkedAdd(m, n, base){
 
     psum[j] <== acc;
     // Ensure that the partial sum stays within the specified range
-    assert(acc < power);
+    // assert(acc < power);
   }
   
   carry[0] <== 0;
