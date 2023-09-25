@@ -415,7 +415,7 @@ template ModulusAgainst2PChunked51() {
     mux.c[i][1] <== sub.out[i];
   }
 
-  mux.s <== 1 + sub.underflow - 2*sub.underflow;
+  mux.s <== 1 - sub.underflow;
   for (i = 0; i < 3; i++) {
     out[i] <== mux.out[i];
   }
