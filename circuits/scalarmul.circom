@@ -129,10 +129,9 @@ template ScalarMul(){
     }
     component finaladder = PointAdd();
     for(i=0;i<3;i++){
-        finaladder.P[0][i] <== bits[253].addOut[0][i];
-        finaladder.P[1][i] <== bits[253].addOut[1][i];
-        finaladder.P[2][i] <== bits[253].addOut[2][i];
-        finaladder.P[3][i] <== bits[253].addOut[3][i];
+        for (var j = 0; j < 4; j++) {
+            finaladder.P[j][i] <== bits[253].addOut[j][i];
+        }
 
         finaladder.Q[0][i] <== sub_x.out[i];
         finaladder.Q[1][i] <== P[1][i];
