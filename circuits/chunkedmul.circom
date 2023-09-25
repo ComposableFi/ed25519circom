@@ -39,14 +39,12 @@ template BinMulFast(m, n) {
       } else {
         endOfBits = m+n;
       }
-      for (k=0; k<(i+j)*51; k++) {
-        bitifiedProduct[i*numChunks2 + j][k] = 0;
-      }
-      for (k=(i+j)*51; k<endOfBits; k++) {
-        bitifiedProduct[i*numChunks2 + j][k] = bitifiers[i*numChunks2 + j].out[k-(i+j)*51];
-      }
-      for (k=endOfBits; k<m+n; k++) {
-        bitifiedProduct[i*numChunks2 + j][k] = 0;
+      for (k = 0; k < m+n; k++) {
+        if (k >= (i+j)*51 && k < endOfBits) {
+          bitifiedProduct[i*numChunks2 + j][k] = bitifiers[i*numChunks2 + j].out[k-(i+j)*51];
+        } else {
+          bitifiedProduct[i*numChunks2 + j][k] = 0;
+        }
       }
 
       if (i!=0 || j!=0) {
