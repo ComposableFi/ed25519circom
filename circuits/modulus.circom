@@ -330,7 +330,7 @@ template ModulusAgainst2Q() {
     mux.c[i][1] <== sub.out[i];
   }
 
-  mux.s <== 1 + sub.out[253] - 2*sub.out[253];
+  mux.s <== 1 - sub.out[253];
   for (i = 0; i < 253; i++) {
     out[i] <== mux.out[i];
   }
