@@ -120,5 +120,3 @@ template onlycarry() {
     carry_out <-- (bit + carry) \ 2;
     carry_out * (carry_out - 1) === 0;
 }
-
-// component main = Ed25519Verifier(16);
