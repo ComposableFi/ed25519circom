@@ -148,10 +148,9 @@ template ScalarMul(){
         }
     }
 
-    for(i=0;i<3;i++){
-        sP[0][i] <== lastSel.out[0][i];
-        sP[1][i] <== lastSel.out[1][i];
-        sP[2][i] <== lastSel.out[2][i];
-        sP[3][i] <== lastSel.out[3][i];
+    for(i = 0; i < 3; i++){
+        for (j = 0; j < 4; j++) {
+            sP[j][i] <== lastSel.out[j][i];
+        }
     }
 }
