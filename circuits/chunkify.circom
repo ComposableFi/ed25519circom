@@ -9,13 +9,13 @@ template Chunkify(n, chunkSize) {
   signal output out[numChunks];
 
   component bitifer[numChunks];
-  var left = n;
+  var remaining = n;
   var i;
   var offset;
   var numBitsToConvert;
   for (var chunkIndex=0; chunkIndex<numChunks; chunkIndex++) {
-    if (left < chunkSize) {
-      numBitsToConvert = left;
+    if (remaining < chunkSize) {
+      numBitsToConvert = remaining;
     } else {
       numBitsToConvert = chunkSize;
     }
@@ -26,7 +26,7 @@ template Chunkify(n, chunkSize) {
       bitifer[chunkIndex].in[i] <== in[offset+i];
     }
     out[chunkIndex] <== bitifer[chunkIndex].out;
-    left -= chunkSize;
+    remaining -= chunkSize;
   }
 }
 
