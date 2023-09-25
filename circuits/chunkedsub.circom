@@ -32,10 +32,9 @@ template ModSub(base) {
   signal input b;
   signal output out;
   signal output borrow;
-  component lt = LessThanBounded(base);
-  lt.in[0] <== a;
-  lt.in[1] <== b;
-  borrow <== lt.out;
+  component lt = LessThanPower(base);
+  lt.in <== a - b;
+  borrow <== 1 - lt.out;
   out <== borrow * (1 << base) + a - b;
 }
 
