@@ -1,6 +1,7 @@
 pragma circom 2.0.0;
 
 function SplitFn(in, n, m) {
+    // Split the input into two parts, but be aware that bits above n+m will be dropped.
     return [in % (1 << n), (in \ (1 << n)) % (1 << m)];
 }
 
