@@ -230,7 +230,7 @@ function mod_exp(n, k, a, p, e) {
     }
 
     var out[100]; // length is k
-    for (var i = 0; i < 100; i++) {
+    for (var i = 1; i < 100; i++) {
         out[i] = 0;
     }
     out[0] = 1;
