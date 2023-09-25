@@ -9,7 +9,7 @@ function SplitThreeFn(in, n, m, k) {
 }
 
 // 1 if true, 0 if false
-function long_gt(n, k, a, b) {
+function long_gt(k, a, b) {
     for (var i = k - 1; i >= 0; i--) {
         if (a[i] > b[i]) {
             return 1;
@@ -129,9 +129,9 @@ function short_div_norm(n, k, a, b) {
    }
 
    var mult[100] = long_scalar_mult(n, k, qhat, b);
-   if (long_gt(n, k + 1, mult, a) == 1) {
+   if (long_gt(k + 1, mult, a) == 1) {
       mult = long_sub(n, k + 1, mult, b);
-      if (long_gt(n, k + 1, mult, a) == 1) {
+      if (long_gt(k + 1, mult, a) == 1) {
          return qhat - 2;
       } else {
          return qhat - 1;
