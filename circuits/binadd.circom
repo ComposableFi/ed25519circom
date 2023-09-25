@@ -25,24 +25,6 @@ template BinAdd(nBits){
     out[nBits] <== addking[nBits-1].carry_out;
 }
 
-// template fulladder(){
-//     signal input bit1;
-//     signal input bit2;
-//     signal input carry;
-//     signal ab;
-//     signal bc;
-//     signal ca;
-//     signal output val;
-//     signal output carry_out;
-
-//     ab <== bit1 * bit2;
-//     bc <== bit2 * carry;
-//     ca <== bit1 * carry;
-
-//     val <== bit1+bit2+carry-2*(ab + bc + ca) + 4*ab*carry;
-//     carry_out <== ab + bc + ca -2*ab*carry;
-// }
-
 template BinAddIrregular(mBits, nBits) {
     assert(nBits > 0);
     assert(mBits > nBits);
