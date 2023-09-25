@@ -1,6 +1,7 @@
 pragma circom 2.0.0;
 
 template BinAdd(nBits){
+    assert(nBits >= 0);
     signal input in[2][nBits];
     signal output out[nBits+1];
     var i;
