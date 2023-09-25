@@ -93,6 +93,11 @@ template fulladder() {
     signal output val;
     signal output carry_out;
 
+    // constrain the left side
+    bit1 * (bit1 - 1) === 0;
+    bit2 * (bit2 - 1) === 0;
+    carry * (carry - 1) === 0;
+
     val <-- (bit1 + bit2 + carry) % 2;
     val * (val - 1) === 0;
     carry_out <-- (bit1 + bit2 + carry) \ 2;
@@ -105,6 +110,10 @@ template onlycarry() {
 
     signal output val;
     signal output carry_out;
+
+    // constrain the left side
+    bit * (bit - 1) === 0;
+    carry * (carry - 1) === 0;
 
     val <-- (bit + carry) % 2;
     val * (val - 1) === 0;
