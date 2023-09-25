@@ -239,7 +239,7 @@ function mod_exp(n, k, a, p, e) {
 
     // repeated squaring
     for (var i = k * n - 1; i >= 0; i--) {
-        // multiply by a if bit is 0
+        // square, if bit is 1
         if (eBits[i] == 1) {
             var temp[200]; // length 2 * k
             temp = prod(n, k, out, a);
