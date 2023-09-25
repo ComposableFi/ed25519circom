@@ -5,7 +5,7 @@ include "./modulus.circom";
 include "./utils.circom";
 include "./lt.circom";
 
-template BigModInv() {
+template BigModInv51() {
   signal input in[3];
   signal output out[3];
 

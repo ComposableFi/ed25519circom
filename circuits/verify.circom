@@ -14,6 +14,8 @@ template Ed25519Verifier(n) {
   
   signal input msg[n];
   
+  signal input A[256];
+  signal input R8[256];
   signal input S[255];
 
   signal input PointA[4][3];
@@ -39,11 +41,16 @@ template Ed25519Verifier(n) {
     }
   }
 
+  for (i=0; i<256; i++) {
+    compressA.out[i] === A[i];
+    compressR.out[i] === R8[i];
+  }
+
   component hash = Sha512(n+256+256);
   for (i=0; i<256; i+=8) {
     for(j=0; j<8; j++) {
-      hash.in[i+j] <== compressR.out[i+(7-j)]; // Compute R8 from compressR
-      hash.in[256+i+j] <== compressA.out[i+(7-j)]; // Compute A from compressA
+      hash.in[i+j] <== R8[i+(7-j)];
+      hash.in[256+i+j] <== A[i+(7-j)];
     }
   }
   for (i=0; i<n; i+=8) {
@@ -102,7 +109,6 @@ template Ed25519Verifier(n) {
 
   out <== equal.out;
 }
-
 
 template PointEqual() {
   signal input p[3][3];
@@ -187,5 +193,3 @@ template PointEqual() {
 
   out <== and2[1].out;
 }
-
-//component main = Ed25519Verifier(16);

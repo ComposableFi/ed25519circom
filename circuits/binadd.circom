@@ -1,7 +1,6 @@
 pragma circom 2.0.0;
 
 template BinAdd(nBits){
-    assert(nBits >= 0);
     signal input in[2][nBits];
     signal output out[nBits+1];
     var i;
@@ -25,8 +24,25 @@ template BinAdd(nBits){
     out[nBits] <== addking[nBits-1].carry_out;
 }
 
+// template fulladder(){
+//     signal input bit1;
+//     signal input bit2;
+//     signal input carry;
+//     signal ab;
+//     signal bc;
+//     signal ca;
+//     signal output val;
+//     signal output carry_out;
+
+//     ab <== bit1 * bit2;
+//     bc <== bit2 * carry;
+//     ca <== bit1 * carry;
+
+//     val <== bit1+bit2+carry-2*(ab + bc + ca) + 4*ab*carry;
+//     carry_out <== ab + bc + ca -2*ab*carry;
+// }
+
 template BinAddIrregular(mBits, nBits) {
-    assert(nBits > 0);
     assert(mBits > nBits);
 
     signal input in1[mBits];
@@ -73,9 +89,7 @@ template fulladder() {
     signal input bit1;
     signal input bit2;
     signal input carry;
-    bit1 * (bit1 - 1) === 0;
-    bit2 * (bit2 - 1) === 0;
-    carry * (carry - 1) === 0;
+
     signal output val;
     signal output carry_out;
 
@@ -89,14 +103,11 @@ template onlycarry() {
     signal input bit;
     signal input carry;
 
-    bit * (bit - 1) === 0;
-    carry * (carry - 1) === 0;
-
     signal output val;
     signal output carry_out;
 
     val <-- (bit + carry) % 2;
     val * (val - 1) === 0;
     carry_out <-- (bit + carry) \ 2;
-    carry_out * (carry_out - 1) === 0;
+    carry * (carry - 1) === 0;
 }

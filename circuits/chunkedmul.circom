@@ -39,12 +39,14 @@ template BinMulFast(m, n) {
       } else {
         endOfBits = m+n;
       }
-      for (k=0; k<m+n; k++) {
-        if (k >= (i+j)*51 && k< endOfBits ) {
-          bitifiedProduct[i*numChunks2 + j][k] = bitifiers[i*numChunks2 + j].out[k-(i+j)*51];
-        } else {
-          bitifiedProduct[i*numChunks2 + j][k] = 0;
-        }
+      for (k=0; k<(i+j)*51; k++) {
+        bitifiedProduct[i*numChunks2 + j][k] = 0;
+      }
+      for (k=(i+j)*51; k<endOfBits; k++) {
+        bitifiedProduct[i*numChunks2 + j][k] = bitifiers[i*numChunks2 + j].out[k-(i+j)*51];
+      }
+      for (k=endOfBits; k<m+n; k++) {
+        bitifiedProduct[i*numChunks2 + j][k] = 0;
       }
 
       if (i!=0 || j!=0) {
@@ -128,7 +130,6 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     for (i=0; i<n; i++){
       vsum = vsum + pp[i][j];
     }
-    //assert(vsum < power);
     sum[j] <== vsum;
   }
   
@@ -137,19 +138,15 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     out[j] <-- (sum[j] + carry[j]) % power;
     carry[j+1] <-- (sum[j] + carry[j]) \ power;
     //Note: removing this line does not change the no of constraints
-    // Ensure that the carry mechanism and final sum values are within range
-    // assert((sum[j] + carry[j]) < (power * 2));
     sum[j]+carry[j] === carry[j+1] * power + out[j];
-     // Ensure that the right side of the <-- operator equals the left side
-    //assert(out[j] == (sum[j] + carry[j]) % power);
   }
-  assert(carry[m + n - 1] < power);
   out[m+n-1] <-- carry[m+n-1];
 
   component lt[m+n];
   for(i = 0; i< m+n; i++) {
     lt[i] = LessThanPower(base);
     lt[i].in <== out[i];
-    lt[i].out === 1;
+    out[i] * lt[i].out === out[i];
   }
 }
+

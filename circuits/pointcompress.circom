@@ -12,7 +12,7 @@ template PointCompress(){
 
     component mul_x = ChunkedMul(3, 3, 85);
     component mul_y = ChunkedMul(3, 3, 85);
-    component modinv_z = BigModInv();
+    component modinv_z = BigModInv51();
     component mod_x = ModulusWith25519Chunked51(6);
     component mod_y = ModulusWith25519Chunked51(6);
     

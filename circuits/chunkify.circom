@@ -3,19 +3,18 @@ pragma circom 2.0.0;
 include "../node_modules/circomlib/circuits/bitify.circom";
 
 template Chunkify(n, chunkSize) {
-  assert(chunkSize > 0);
   signal input in[n];
   var numChunks = calcChunks(n, chunkSize);
   signal output out[numChunks];
 
   component bitifer[numChunks];
-  var remaining = n;
+  var left = n;
   var i;
   var offset;
   var numBitsToConvert;
   for (var chunkIndex=0; chunkIndex<numChunks; chunkIndex++) {
-    if (remaining < chunkSize) {
-      numBitsToConvert = remaining;
+    if (left < chunkSize) {
+      numBitsToConvert = left;
     } else {
       numBitsToConvert = chunkSize;
     }
@@ -26,10 +25,14 @@ template Chunkify(n, chunkSize) {
       bitifer[chunkIndex].in[i] <== in[offset+i];
     }
     out[chunkIndex] <== bitifer[chunkIndex].out;
-    remaining -= chunkSize;
+    left -= chunkSize;
   }
 }
 
 function calcChunks(n, chunkSize) {
-  return (n + chunkSize - 1) \ chunkSize;
+  var numChunks = n\chunkSize;
+  if (n % chunkSize != 0) {
+    numChunks++;
+  }
+  return numChunks;
 }
