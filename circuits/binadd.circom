@@ -127,9 +127,9 @@ template onlycarry() {
     // Assert that val is a boolean (0 or 1)
     val * (val - 1) === 0;
 
-    // Calculate the carry-out by dividing by 2 (integer division)
-    carry_out <-- (bit + carry) \ 2;
-    
+    // Calculate the carry-out using simplified expression
+    carry_out <-- bit * carry;
+
     // Assert that carry_out is a boolean (0 or 1)
     carry_out * (carry_out - 1) === 0;
 }
