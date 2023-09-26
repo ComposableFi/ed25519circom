@@ -18,7 +18,7 @@ template BitElementMulAny() {
     signal input dblIn[4][3];
     signal input addIn[4][3];
     signal output dblOut[4][3];
-    signal output addOut[4][3];
+    signal output selectOut[4][3];
 
     component doubler = DoublePt();
     component adder = PointAdd();
@@ -68,10 +68,10 @@ template BitElementMulAny() {
         doubler.out_2P[2][i] ==> dblOut[2][i];
         doubler.out_2P[3][i] ==> dblOut[3][i];
 
-        selector.out[0][i] ==> addOut[0][i];
-        selector.out[1][i] ==> addOut[1][i];
-        selector.out[2][i] ==> addOut[2][i];
-        selector.out[3][i] ==> addOut[3][i];
+        selector.out[0][i] ==> selectOut[0][i];
+        selector.out[1][i] ==> selectOut[1][i];
+        selector.out[2][i] ==> selectOut[2][i];
+        selector.out[3][i] ==> selectOut[3][i];
     }   
 }
 
@@ -107,10 +107,10 @@ template ScalarMul(){
             bits[i-1].dblOut[2][j] ==> bits[i].dblIn[2][j];
             bits[i-1].dblOut[3][j] ==> bits[i].dblIn[3][j];
 
-            bits[i-1].addOut[0][j] ==> bits[i].addIn[0][j];
-            bits[i-1].addOut[1][j] ==> bits[i].addIn[1][j];
-            bits[i-1].addOut[2][j] ==> bits[i].addIn[2][j];
-            bits[i-1].addOut[3][j] ==> bits[i].addIn[3][j];
+            bits[i-1].selectOut[0][j] ==> bits[i].addIn[0][j];
+            bits[i-1].selectOut[1][j] ==> bits[i].addIn[1][j];
+            bits[i-1].selectOut[2][j] ==> bits[i].addIn[2][j];
+            bits[i-1].selectOut[3][j] ==> bits[i].addIn[3][j];
         }
 
         s[i+1] ==> bits[i].sel;
@@ -130,7 +130,7 @@ template ScalarMul(){
     component finaladder = PointAdd();
     for(i=0;i<3;i++){
         for (var j = 0; j < 4; j++) {
-            finaladder.P[j][i] <== bits[253].addOut[j][i];
+            finaladder.P[j][i] <== bits[253].selectOut[j][i];
         }
 
         finaladder.Q[0][i] <== sub_x.out[i];
@@ -144,7 +144,7 @@ template ScalarMul(){
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 4; j++) {
             finaladder.R[j][i] ==> lastSel.in[0][j][i];
-            bits[253].addOut[j][i] ==> lastSel.in[1][j][i];
+            bits[253].selectOut[j][i] ==> lastSel.in[1][j][i];
         }
     }
 
