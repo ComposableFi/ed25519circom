@@ -60,15 +60,14 @@ template ModSubThree(base) {
   signal input b;
   signal input c;
 
-  // Assert that the input values satisfy the condition for valid subtraction
-  assert(a - b - c + (1 << base) >= 0);
+  // Assert that each input value is within the specified range
+  assert(a >= 0 && a < (1 << base));
+  assert(b >= 0 && b < (1 << base));
+  assert(c >= 0 && c < (1 << base));
 
   // Output signals for the result and borrow detection
   signal output out;
   signal output borrow;
-
-  // signal b_plus_c;
-  // b_plus_c <== b + c;
 
   // Component for performing a less-than comparison
   component it = LessThanPower(base);
@@ -78,13 +77,7 @@ template ModSubThree(base) {
 
   // Calculate the borrow by inverting the lt component's output
   borrow <== 1 - it.out;
-  
+
   // Calculate the final result by adding the borrow-corrected subtraction to a
   out <== borrow * (1 << base) + a - b - c;
-
-  // component lt = LessThanBounded(base+1);
-  // lt.in[0] <== a;
-  // lt.in[1] <== b_plus_c;
-  // borrow <== lt.out;
-  // out <== borrow * (1 << base) + a - b_plus_c;
 }
