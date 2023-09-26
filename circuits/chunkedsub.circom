@@ -45,11 +45,16 @@ template ModSubThree(base) {
   assert(a - b - c + (1 << base) >= 0);
   signal output out;
   signal output borrow;
-  signal b_plus_c;
-  b_plus_c <== b + c;
-  component lt = LessThanBounded(base+1);
-  lt.in[0] <== a;
-  lt.in[1] <== b_plus_c;
-  borrow <== lt.out;
-  out <== borrow * (1 << base) + a - b_plus_c;
+  // signal b_plus_c;
+  // b_plus_c <== b + c;
+  component it = LessThanPower(base);
+  it.in <== a- b - c;
+  borrow <== 1 - it.out;
+  out <== borrow * (1 << base) + a - b - c;
+
+  // component lt = LessThanBounded(base+1);
+  // lt.in[0] <== a;
+  // lt.in[1] <== b_plus_c;
+  // borrow <== lt.out;
+  // out <== borrow * (1 << base) + a - b_plus_c;
 }
