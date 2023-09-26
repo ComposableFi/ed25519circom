@@ -40,23 +40,23 @@ function long_gt(k, a, b) {
 // a >= b
 function long_sub(n, k, a, b) {
     var diff[100];
-    var borrow[100];
+    var borrow = 0; // Define borrow as an atomic variable
     for (var i = 0; i < k; i++) {
         if (i == 0) {
            if (a[i] >= b[i]) {
                diff[i] = a[i] - b[i];
-               borrow[i] = 0;
+               borrow = 0;
             } else {
                diff[i] = a[i] - b[i] + (1 << n);
-               borrow[i] = 1;
+               borrow = 1;
             }
         } else {
-            if (a[i] >= b[i] + borrow[i - 1]) {
-               diff[i] = a[i] - b[i] - borrow[i - 1];
-               borrow[i] = 0;
+            if (a[i] >= b[i] + borrow) {
+               diff[i] = a[i] - b[i] - borrow;
+               borrow = 0;
             } else {
-               diff[i] = (1 << n) + a[i] - b[i] - borrow[i - 1];
-               borrow[i] = 1;
+               diff[i] = (1 << n) + a[i] - b[i] - borrow;
+               borrow = 1;
             }
         }
     }
