@@ -121,12 +121,15 @@ template onlycarry() {
     bit * (bit - 1) === 0;
     carry * (carry - 1) === 0;
 
-    // Calculate the result of the addition modulo 2
-    val <-- (bit + carry) % 2;
+    // Calculate the result of the addition modulo 2 using simplified expression
+    val <-- bit + carry - 2 * bit * carry;
+
     // Assert that val is a boolean (0 or 1)
     val * (val - 1) === 0;
+
     // Calculate the carry-out by dividing by 2 (integer division)
     carry_out <-- (bit + carry) \ 2;
+    
     // Assert that carry_out is a boolean (0 or 1)
     carry_out * (carry_out - 1) === 0;
 }
