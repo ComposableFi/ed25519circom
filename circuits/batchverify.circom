@@ -5,9 +5,13 @@ include "../node_modules/circomlib/circuits/gates.circom";
 include "../node_modules/circomlib/circuits/sha256/sha256.circom";
 include "../node_modules/circomlib/circuits/bitify.circom";
 
+// n number of message
+// m number of verifier
 template BatchVerify(n, m) {
+  // Input signal for messages to be verified (an array of n messages)
   signal input msg[n];
-  
+
+  // Input signals for public keys and verification-related data
   signal input A[m][256];
   signal input R8[m][256];
   signal input S[m][255];
@@ -21,7 +25,7 @@ template BatchVerify(n, m) {
   var i;
   var j;
   var k;
-
+  // Components for individual verifiers
   component verifiers[m];
   component sha256 = Sha256(256 * m);
   for (i=0; i<m; i++) {
