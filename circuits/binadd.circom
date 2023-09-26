@@ -102,8 +102,8 @@ template fulladder() {
     val <-- bit1 + bit2 + carry - 2 * (bit1 * bit2 + bit1 * carry + bit2 * carry) + 4 * bit1 * bit2 * carry;
     // Assert that val is a boolean (0 or 1)
     val * (val - 1) === 0;
-    // Calculate the carry-out
-    carry_out <-- (bit1 + bit2 + carry) \ 2;
+    // Calculate the carry-out using simplified expression
+    carry_out <-- bit1 * bit2 + bit1 * carry + bit2 * carry - 2 * bit1 * bit2 * carry;
     // Assert that carry_out is a boolean (0 or 1)
     carry_out * (carry_out - 1) === 0;
 }
