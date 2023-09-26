@@ -2,12 +2,23 @@ pragma circom 2.0.0;
 
 function SplitFn(in, n, m) {
     // Split the input into two parts, but be aware that bits above n+m will be dropped.
-    return [in % (1 << n), (in \ (1 << n)) % (1 << m)];
+    // Use bitwise operations to split the input
+    var part1 = in & ((1 << n) - 1);
+    var part2 = (in >> n) & ((1 << m) - 1);
+
+    // Return the two parts as an array
+    return [part1, part2];
 }
 
 function SplitThreeFn(in, n, m, k) {
     // Split the input into three parts, but be aware that bits above n+m will be dropped.
-    return [in % (1 << n), (in \ (1 << n)) % (1 << m), (in \ (1 << n + m)) % (1 << k)];
+    // Use bitwise operations to split the input into three parts
+    var part1 = in & ((1 << n) - 1);
+    var part2 = (in >> n) & ((1 << m) - 1);
+    var part3 = (in >> (n + m)) & ((1 << k) - 1);
+
+    // Return the three parts as an array
+    return [part1, part2, part3];
 }
 
 // 1 if true, 0 if false
