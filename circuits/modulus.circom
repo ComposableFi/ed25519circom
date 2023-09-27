@@ -358,11 +358,17 @@ template ModulusAgainst2Q() {
   }
 }
 
+// Template for modulus operation with respect to 2^255 - 19 using chunked arithmetic.
 template ModulusWith25519Chunked51(n) {
+  // Input signal representing 'n' chunks of the number
   signal input in[n];
+  // Output signal representing the result of the modulus operation (3 chunks)
   signal output out[3];
 
   var i;
+  for (i = 0; i < n; i++) {
+      assert(in[i] >= 0);
+    }
   var base=85;
 
   component mod2p;
