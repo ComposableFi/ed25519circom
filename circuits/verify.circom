@@ -9,9 +9,12 @@ include "../node_modules/@electron-labs/sha512/circuits/sha512/sha512.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 include "../node_modules/circomlib/circuits/gates.circom";
 
+// Ed25519 signature verification template.
+// - n : length of message (bytes).
 template Ed25519Verifier(n) {
+  // Ensure n is a multiple of 8
   assert(n % 8 == 0);
-  
+  // Input signal representing the message (n bytes)
   signal input msg[n];
   
   signal input PointA[4][3];
