@@ -54,9 +54,12 @@ include "utils.circom";
                            │   circuit    ╠mod254                               
                            └──────────────┘                              
 */
-
+// Template for modulus operation with respect to 2^255 - 19
 template ModulusWith25519(n) {
+  assert(n > 0);
+  // Input signal representing an n-bit number
   signal input in[n];
+  // Output signal representing the result of the modulus operation (255 bits)
   signal output out[255];
 
   var nineteen[5] = [1, 1, 0, 0, 1];
