@@ -63,15 +63,28 @@ function long_sub(n, k, a, b) {
     return diff;
 }
 
+// Define a function for long scalar multiplication
+// n is the bit width of the scalar (a)
+// k is the number of registers in b
 // a is a n-bit scalar
 // b has k registers
 function long_scalar_mult(n, k, a, b) {
+    // Initialize an array to store the output
     var out[100];
+
+    // Iterate over the registers in b
     for (var i = 0; i < k; i++) {
+        // Calculate the temporary result by multiplying the scalar (a) with the current register (b[i])
         var temp = out[i] + (a * b[i]);
+
+        // Store the lower n bits of the temporary result in the current output register (out[i])
         out[i] = temp % (1 << n);
-        out[i + 1] = out[i + 1] + temp \ (1 << n);
+
+        // Store the higher bits of the temporary result in the next output register (out[i + 1])
+        out[i + 1] = temp \ (1 << n);
     }
+
+    // Return the resulting array
     return out;
 }
 
