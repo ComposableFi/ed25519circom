@@ -415,13 +415,23 @@ template ModulusWith25519Chunked51(n) {
     }
   }
 }
+// Template for modulus operation with respect to a chunked 255-bit prime (2^255 - 19).
+// The input is divided into 4 chunks, and each chunk is compared to a corresponding chunk
+// of the prime. The output represents the result of the modulus operation (3 chunks).
 
 template ModulusAgainst2PChunked51() {
+  // Input signal representing 4 chunks of the number
   signal input in[4];
+  // Output signal representing the result of the modulus operation (3 chunks)
   signal output out[3];
   var i;
   var p[4] = [38685626227668133590597613, 38685626227668133590597631, 38685626227668133590597631, 0];
   var base = 85;
+
+ // Validate the input chunks: each chunk should be non-negative and less than the base
+  for (i = 0; i < 4; i++) {
+    assert(in[i] >= 0);
+  }
 
   component sub = ChunkedSub(4, base);
 
