@@ -158,7 +158,6 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
   for (j = 0; j < m+n-1; j++) {
     out[j] <-- (sum[j] + carry[j]) % power;
     carry[j+1] <-- (sum[j] + carry[j]) \ power;
-    //Note: removing this line does not change the no of constraints
     sum[j]+carry[j] === carry[j+1] * power + out[j];
   }
 
