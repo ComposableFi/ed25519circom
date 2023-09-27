@@ -5,38 +5,58 @@ include "./modulus.circom";
 include "./utils.circom";
 include "./lt.circom";
 
+// Define the BigModInv template
 template BigModInv() {
+  // Define input signal representing the element for which we want to find the modular inverse
   signal input in[3];
+  // Define output signal representing the result of the modular inversion
   signal output out[3];
-// Check if input values are non-negative and within a valid range
-for (var i = 0; i < 3; i++) {
-  assert(in[i] >= 0);
-  // Add more checks if needed
-}
+  // Check if input values are non-negative and within a valid range
+  for (var i = 0; i < 3; i++) {
+    assert(in[i] >= 0);
+  }
 
+  // Define the prime modulus (p) for the modular inversion operation
   var p[3] = [38685626227668133590597613, 38685626227668133590597631, 38685626227668133590597631];
 
-  // length k
+  // Calculate the modular inverse of 'in' modulo 'p' using a custom function 'mod_inv'
+  // The result is stored in the 'inv' array
   var inv[100] = mod_inv(85, 3, in, p);
+
+  // Copy the calculated modular inverse to the 'out' signal
   for (var i = 0; i < 3; i++) {
     out[i] <-- inv[i];
   }
+
+  // Create components for less-than checks
   component lt[3];
+  // Perform less-than checks to ensure the result is within a certain range
   for (var i = 0; i < 3; i++) {
     lt[i] = LessThanPower(85);
+    // Connect the less-than component inputs
     lt[i].in <== out[i];
+    // Ensure the result is within a certain range
     lt[i].out * out[i] === out[i];
   }
 
+  // Create a component for multiplication
   component mult = ChunkedMul(3, 3, 85);
+  // Perform multiplication of 'in' by the calculated modular inverse
   for (var i = 0; i < 3; i++) {
     mult.in1[i] <== in[i];
     mult.in2[i] <== out[i];
   }
+
+  // Create a component for modulus operations
   component mod = ModulusWith25519Chunked51(6);
+  // Perform modulus operation on the result of multiplication
   for (var i = 0; i < 6; i++) {
     mod.in[i] <== mult.out[i];
   }
+
+  // Validate the modulus result to ensure it meets specific conditions
+  // - The first element should be equal to 1
+  // - The other elements should be equal to 0
   mod.out[0] === 1;
   for (var i = 1; i < 3; i++) {
     mod.out[i] === 0;
