@@ -19,6 +19,10 @@ template PointAdd(){
     signal input Q[4][3];
     signal output R[4][3];
 
+    // Define the formulas used for point addition
+    // These formulas are well-known in elliptic curve cryptography
+
+    // Formulas for X1 * X2, Y1 * Y2, X1 * Y2, X2 * Y1, T1 * T2 and Z1 * Z2
     component X_1X_2 = ChunkedMul(3, 3, base);
     component Y_1Y_2 = ChunkedMul(3, 3, base);
     component X_1Y_2 = ChunkedMul(3, 3, base);
@@ -46,6 +50,7 @@ template PointAdd(){
         Z_1Z_2.in2[i] <== Q[2][i];
     }
 
+    // Define components for additional arithmetic operations
     component T_1T_2_d = ChunkedMul(6, 3, base);
     component T_1T_2_neg_d = ChunkedMul(6, 3, base);
 
@@ -137,14 +142,13 @@ template PointAdd(){
         final_modulo4.in[i] <== final_mul4.out[i];
     }
     
+    // Assign the results to the output points R
     for(i=0;i<3;i++){
         R[0][i] <== final_modulo1.out[i];
         R[1][i] <== final_modulo2.out[i];
         R[2][i] <== final_modulo3.out[i];
         R[3][i] <== final_modulo4.out[i];    
     } 
-
-    
 }
 
 template DoublePt(){
