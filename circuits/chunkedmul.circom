@@ -6,6 +6,10 @@ include "./lt.circom";
 
 // Define a template for fast binary multiplication
 template BinMulFast(m, n) {
+  // Define constants for bit sizes
+  var CHUNK_SIZE = 51;
+  var PRODUCT_BITS = 102;
+
   // Input signals for two binary numbers to be multiplied
   signal input in1[m]; // Binary input number 1 with 'm' bits
   signal input in2[n]; // Binary input number 2 with 'n' bits
@@ -17,9 +21,9 @@ template BinMulFast(m, n) {
   var j;
 
   // Component for chunkifying the first input
-  component chunkify1 = Chunkify(m, 51);
+  component chunkify1 = Chunkify(m, CHUNK_SIZE);
   // Calculate the number of 51-bit chunks needed for input 1
-  var numChunks1 = calcChunks(m, 51);
+  var numChunks1 = calcChunks(m, CHUNK_SIZE);
 
   // Connect each bit of input 1 to the chunkify component
   for (i=0; i<m; i++) {
@@ -27,9 +31,9 @@ template BinMulFast(m, n) {
   }
 
   // Component for chunkifying the second input
-  component chunkify2 = Chunkify(n, 51);
+  component chunkify2 = Chunkify(n, CHUNK_SIZE);
   // Calculate the number of 51-bit chunks needed for input 2
-  var numChunks2 = calcChunks(n, 51);
+  var numChunks2 = calcChunks(n, CHUNK_SIZE);
 
   // Connect each bit of input 2 to the chunkify component
   for (i=0; i<n; i++) {
@@ -43,17 +47,17 @@ template BinMulFast(m, n) {
   component adders[numChunks1*numChunks2-1];
   for (i=0; i<numChunks1; i++) {
     for (j=0; j<numChunks2; j++) {
-      bitifiers[i*numChunks2 + j] = Num2Bits(102);
+      bitifiers[i*numChunks2 + j] = Num2Bits(PRODUCT_BITS);
       bitifiers[i*numChunks2 + j].in <== chunkify1.out[i] * chunkify2.out[j];
 
-      if ((i+j)*51+102 < m+n) {
-        endOfBits = (i+j)*51+102;
+      if ((i+j)*CHUNK_SIZE+PRODUCT_BITS < m+n) {
+        endOfBits = (i+j)*CHUNK_SIZE+PRODUCT_BITS;
       } else {
         endOfBits = m+n;
       }
       for (k = 0; k < m+n; k++) {
-        if (k >= (i+j)*51 && k < endOfBits) {
-          bitifiedProduct[i*numChunks2 + j][k] = bitifiers[i*numChunks2 + j].out[k-(i+j)*51];
+        if (k >= (i+j)*CHUNK_SIZE && k < endOfBits) {
+          bitifiedProduct[i*numChunks2 + j][k] = bitifiers[i*numChunks2 + j].out[k-(i+j)*CHUNK_SIZE];
         } else {
           bitifiedProduct[i*numChunks2 + j][k] = 0;
         }
