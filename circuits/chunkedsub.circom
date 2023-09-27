@@ -5,6 +5,13 @@ template ChunkedSub(k, base) {
   // Define arrays of length k representing the operands for subtraction
   signal input a[k];
   signal input b[k];
+   // Assert that each input value is within the specified range
+   // Range check for input signals a[k] and b[k]
+  for (var i = 0; i < k; i++) {
+    assert(a[i] >= 0 && a[i] < (1 << base));
+    assert(b[i] >= 0 && b[i] < (1 << base));
+  }
+
   // Define an array of length k representing the result of the subtraction
   signal output out[k];
   // Define a boolean signal indicating whether an underflow occurred during the subtraction
@@ -39,6 +46,9 @@ template ModSub(base) {
   // Input signals representing the operands for subtraction
   signal input a;
   signal input b;
+  // Assert that each input value is within the specified range
+  assert(a >= 0 && a < (1 << base));
+  assert(b >= 0 && b < (1 << base));
   // An output signal representing the result of the modular subtraction
   signal output out;
   // An output signal indicating whether a borrow occurred during the subtraction
