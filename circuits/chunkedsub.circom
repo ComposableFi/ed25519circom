@@ -1,6 +1,6 @@
 pragma circom 2.0.0;
 include "./lt.circom";
-
+// Template for chunked binary subtraction
 template ChunkedSub(k, base) {
   // Define arrays of length k representing the operands for subtraction
   signal input a[k];
@@ -34,7 +34,7 @@ template ChunkedSub(k, base) {
   // Detect underflow by checking the borrow signal from the last component
   underflow <== unit[k - 2].borrow;
 }
-
+// Template for modular subtraction
 template ModSub(base) {
   // Input signals representing the operands for subtraction
   signal input a;
