@@ -34,12 +34,20 @@ function long_gt(k, a, b) {
     return 0;
 }
 
+// Function for long subtraction of two arrays
+// Parameters:
+// - n: The bit width of each element in the arrays a and b
+// - k: The length of the arrays a and b
+// - a: The first array
+// - b: The second array
 // n bits per register
 // a has k registers
 // b has k registers
 // a >= b
 function long_sub(n, k, a, b) {
+    // Initialize an array to store the difference
     var diff[100];
+    // Initialize borrow as 0, representing no borrow initially
     var borrow = 0; // Define borrow as an atomic variable
     for (var i = 0; i < k; i++) {
         if (i == 0) {
@@ -140,7 +148,12 @@ function long_div(n, k, a, b) {
 
     return out;
 }
-
+// Function for short division normalization
+// Parameters:
+// - n: The bit width of each element in the arrays a and b
+// - k: The length of the arrays a and b
+// - a: The dividend array
+// - b: The divisor array
 // n bits per register
 // a has k + 1 registers
 // b has k registers
@@ -164,30 +177,45 @@ function short_div_norm(n, k, a, b) {
        return qhat;
    }
 }
-
+// Function for short division
+// Parameters:
+// - n: The bit width of each element in the arrays a and b
+// - k: The length of the arrays a and b
+// - a: The dividend array
+// - b: The divisor array
 // n bits per register
 // a has k + 1 registers
 // b has k registers
 // 0 <= a < (2**n) * b
 function short_div(n, k, a, b) {
+   // Calculate the scale factor for normalization
    var scale = (1 << n) \ (1 + b[k - 1]);
-
+   // Create arrays to store normalized versions of a and b
+   // These arrays have additional space for temporary storage
+   // k + 2 registers are used for norm_a, and k + 1 registers are used for norm_b
    // k + 2 registers now
    var norm_a[200] = long_scalar_mult(n, k + 1, scale, a);
    // k + 1 registers now
    var norm_b[200] = long_scalar_mult(n, k, scale, b);
-
+   // Perform short division normalization and return the result
    var ret = short_div_norm(n, k, norm_a, norm_b);
    return ret;
 }
-
+// Function for multiplying two arrays a and b of length k with n-bit elements
+// Parameters:
+// - n: The bit width of each element in the arrays a and b
+// - k: The length of the arrays a and b
+// - a: The first array to be multiplied
+// - b: The second array to be multiplied
 // n bits per register
 // a and b both have k registers
 // out[0] has length 2 * k
 // adapted from BigMulShortLong and LongToShortNoEndCarry2 witness computation
 function prod(n, k, a, b) {
+    // Create an array to store intermediate product values
     // first compute the intermediate values. taken from BigMulShortLong
     var prod_val[100]; // length is 2 * k - 1
+    // Calculate the intermediate product values
     for (var i = 0; i < 2 * k - 1; i++) {
         prod_val[i] = 0;
         if (i < k) {
@@ -200,11 +228,12 @@ function prod(n, k, a, b) {
             }
         }
     }
-
+    // Create arrays and variables for carrying and output
     // now do a bunch of carrying to make sure registers not overflowed. taken from LongToShortNoEndCarry2
     var out[100]; // length is 2 * k
 
     var split[100][3]; // first dimension has length 2 * k - 1
+    // Calculate carry and output values to prevent overflow
     for (var i = 0; i < 2 * k - 1; i++) {
         split[i] = SplitThreeFn(prod_val[i], n, n, n);
     }
