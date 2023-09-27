@@ -177,12 +177,7 @@ function short_div(n, k, a, b) {
    // k + 1 registers now
    var norm_b[200] = long_scalar_mult(n, k, scale, b);
 
-   var ret;
-   if (norm_b[k] != 0) {
-       ret = short_div_norm(n, k + 1, norm_a, norm_b);
-   } else {
-       ret = short_div_norm(n, k, norm_a, norm_b);
-   }
+   var ret = short_div_norm(n, k, norm_a, norm_b);
    return ret;
 }
 
