@@ -94,7 +94,8 @@ function long_scalar_mult(n, k, a, b) {
 // b has k registers
 // out[0] has length m + 1 -- quotient
 // out[1] has length k -- remainder
-// implements algorithm of https://people.eecs.berkeley.edu/~fateman/282/F%20Wright%20notes/week4.pdf
+// implements algorithm of https://people.eecs.berkeley.edu/~fateman/282/F%20Wright%20notes/week4.pdf  
+//   - implement long division of two multi-register integers
 // b[k-1] must be nonzero!
 function long_div(n, k, a, b) {
     var out[2][100];
