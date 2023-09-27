@@ -8,6 +8,11 @@ include "./lt.circom";
 template BigModInv() {
   signal input in[3];
   signal output out[3];
+// Check if input values are non-negative and within a valid range
+for (var i = 0; i < 3; i++) {
+  assert(in[i] >= 0);
+  // Add more checks if needed
+}
 
   var p[3] = [38685626227668133590597613, 38685626227668133590597631, 38685626227668133590597631];
 
