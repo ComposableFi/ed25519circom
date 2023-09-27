@@ -3,7 +3,11 @@ pragma circom 2.0.0;
 include "binadd.circom";
 
 template BinSub(nBits) {
+  // Ensure nBits is a non-negative integer
+  assert(nBits >= 0);
+  // Define two input arrays of nBits each
   signal input in[2][nBits];
+   // Define an output array of nBits+1
   signal output out[nBits];
 
   var i;
