@@ -7,6 +7,8 @@ include "./lt.circom";
 // n: Number of inputs
 // base: Base for calculations (e.g., 2 for binary)
 template ChunkedAdd(m, n, base){
+  assert(n >= 0 && m >= n);
+  assert(base >= 0 && base < 256);
   // Calculate the total number of outputs based on inputs
   var numOutputs = calculateNumOutputs(m, n, base);
   var i;
