@@ -4,22 +4,34 @@ include "./chunkify.circom";
 include "./binadd.circom";
 include "./lt.circom";
 
+// Define a template for fast binary multiplication
 template BinMulFast(m, n) {
-  signal input in1[m];
-  signal input in2[n];
-  signal output out[m+n];
+  // Input signals for two binary numbers to be multiplied
+  signal input in1[m]; // Binary input number 1 with 'm' bits
+  signal input in2[n]; // Binary input number 2 with 'n' bits
+  // Output signal for the binary product
+  signal output out[m+n]; // Binary output product with 'm + n' bits
 
+  // Declare variables and components for chunking and processing
   var i;
   var j;
 
+  // Component for chunkifying the first input
   component chunkify1 = Chunkify(m, 51);
+  // Calculate the number of 51-bit chunks needed for input 1
   var numChunks1 = calcChunks(m, 51);
+
+  // Connect each bit of input 1 to the chunkify component
   for (i=0; i<m; i++) {
     chunkify1.in[i] <== in1[i];
   }
 
+  // Component for chunkifying the second input
   component chunkify2 = Chunkify(n, 51);
+  // Calculate the number of 51-bit chunks needed for input 2
   var numChunks2 = calcChunks(n, 51);
+
+  // Connect each bit of input 2 to the chunkify component
   for (i=0; i<n; i++) {
     chunkify2.in[i] <== in2[i];
   }
@@ -78,18 +90,25 @@ template BinMulFast(m, n) {
   }
 }
 
+// Define a template for chunked binary multiplication
 template ChunkedMul(m, n, base){ //base 2**51 multiplier
-  signal input in1[m];
-  signal input in2[n];
-  signal pp[n][m+n-1];
-  signal sum[m+n-1];
-  signal carry[m+n];
-  signal output out[m+n];
+  // Input signals for two binary numbers to be multiplied
+  signal input in1[m]; // Binary input number 1 with 'm' bits
+  signal input in2[n]; // Binary input number 2 with 'n' bits
+  // Intermediate signals for partial products, sum, carry, and final output
+  signal pp[n][m+n-1]; // Array for partial products
+  signal sum[m+n-1];   // Sum of partial products
+  signal carry[m+n];   // Carry values
+  signal output out[m+n]; // Binary output product with 'm + n' bits
 
+  // Define the base for calculations (2^51 multiplier)
   var power =  2 ** base;
+
+  // Loop variables
   var i;
   var j;
 
+  // Components for less-than comparisons for input 1 and input 2
   component lt1[m];
   for (i = 0; i < m; i++) {
     lt1[i] = LessThanPower(base);
@@ -104,6 +123,7 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     lt2[i].out === 1;
   } 
   
+  // Calculate partial products (pp)
   for (i = 0; i < n; i++){
     for (j = 0; j < m+n-1; j++){
       if (j<i){
@@ -118,6 +138,7 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     }
   }
 
+  // Calculate sum of partial products
   var vsum = 0;
   for (j=0; j<m+n-1; j++){
     vsum = 0;
@@ -127,15 +148,20 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     sum[j] <== vsum;
   }
   
+  // Initialize carry values
   carry[0] <== 0;
+  // Calculate final binary product and carry
   for (j = 0; j < m+n-1; j++) {
     out[j] <-- (sum[j] + carry[j]) % power;
     carry[j+1] <-- (sum[j] + carry[j]) \ power;
     //Note: removing this line does not change the no of constraints
     sum[j]+carry[j] === carry[j+1] * power + out[j];
   }
+
+  // Set the final carry value as the most significant bit of the output
   out[m+n-1] <-- carry[m+n-1];
 
+  // Components for less-than comparisons for the output bits
   component lt[m+n];
   for(i = 0; i< m+n; i++) {
     lt[i] = LessThanPower(base);
