@@ -225,9 +225,12 @@ template ModulusAgainst2P() {
     out[i] <== mux.out[i];
   }
 }
-
+// Template for modulus operation with respect to (2^252 - q)
 template ModulusWith252c(n) {
+  // Input signal representing a variable-length binary number
   signal input in[n];
+  assert(n > 0);
+  // Output signal representing the result of the modulus operation (253 bits)
   signal output out[253];
 
   // a constant used in the modular arithmetic calculation
@@ -253,7 +256,9 @@ template ModulusWith252c(n) {
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
   var i;
-
+  for (i = 0; i < n; i++) {
+    assert(in[i] == 0 || in[i] == 1);
+  }
   component mul;
   component mod;
   component sub;
