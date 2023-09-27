@@ -67,9 +67,6 @@ function long_sub(n, k, a, b) {
 // b has k registers
 function long_scalar_mult(n, k, a, b) {
     var out[100];
-    for (var i = 0; i < 100; i++) {
-        out[i] = 0;
-    }
     for (var i = 0; i < k; i++) {
         var temp = out[i] + (a * b[i]);
         out[i] = temp % (1 << n);
