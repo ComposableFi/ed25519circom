@@ -168,7 +168,6 @@ function short_div_norm(n, k, a, b) {
 // n bits per register
 // a has k + 1 registers
 // b has k registers
-// assumes leading digit of b is non-zero
 // 0 <= a < (2**n) * b
 function short_div(n, k, a, b) {
    var scale = (1 << n) \ (1 + b[k - 1]);
