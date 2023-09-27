@@ -41,6 +41,7 @@ template ChunkedSub(k, base) {
   // Detect underflow by checking the borrow signal from the last component
   underflow <== unit[k - 2].borrow;
 }
+
 // Template for modular subtraction
 template ModSub(base) {
   // Input signals representing the operands for subtraction

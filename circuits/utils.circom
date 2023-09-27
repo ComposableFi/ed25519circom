@@ -96,7 +96,6 @@ function long_scalar_mult(n, k, a, b) {
     return out;
 }
 
-
 // n bits per register
 // a has k + m registers
 // a is set to have k + m registers 
@@ -152,6 +151,7 @@ function long_div(n, k, a, b) {
 
     return out;
 }
+
 // Function for short division normalization
 // Parameters:
 // - n: The bit width of each element in the arrays a and b
@@ -181,6 +181,7 @@ function short_div_norm(n, k, a, b) {
        return qhat;
    }
 }
+
 // Function for short division
 // Parameters:
 // - n: The bit width of each element in the arrays a and b
@@ -205,6 +206,7 @@ function short_div(n, k, a, b) {
    var ret = short_div_norm(n, k, norm_a, norm_b);
    return ret;
 }
+
 // Function for multiplying two arrays a and b of length k with n-bit elements
 // Parameters:
 // - n: The bit width of each element in the arrays a and b
