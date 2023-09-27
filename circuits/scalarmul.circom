@@ -85,21 +85,15 @@ template ScalarMul(){
     }
     bits[0].sel <== s[1];
 
-    for(i=1;i<254;i++){
+    for (var i = 1; i < 254; i++) {
         bits[i] = BitElementMulAny();
-        for(j=0;j<3;j++){
-            bits[i-1].dblOut[0][j] ==> bits[i].dblIn[0][j];
-            bits[i-1].dblOut[1][j] ==> bits[i].dblIn[1][j];
-            bits[i-1].dblOut[2][j] ==> bits[i].dblIn[2][j];
-            bits[i-1].dblOut[3][j] ==> bits[i].dblIn[3][j];
-
-            bits[i-1].selectOut[0][j] ==> bits[i].addIn[0][j];
-            bits[i-1].selectOut[1][j] ==> bits[i].addIn[1][j];
-            bits[i-1].selectOut[2][j] ==> bits[i].addIn[2][j];
-            bits[i-1].selectOut[3][j] ==> bits[i].addIn[3][j];
+        for (var j = 0; j < 3; j++) {
+            for (var k = 0; k < 4; k++) {
+                bits[i - 1].dblOut[k][j] ==> bits[i].dblIn[k][j];
+                bits[i - 1].selectOut[k][j] ==> bits[i].addIn[k][j];
+            }
         }
-
-        s[i+1] ==> bits[i].sel;
+        s[i + 1] ==> bits[i].sel;
     }
 
     var prime_p[3] = [38685626227668133590597613, 38685626227668133590597631, 38685626227668133590597631];
