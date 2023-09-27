@@ -99,6 +99,10 @@ function long_scalar_mult(n, k, a, b) {
 
 // n bits per register
 // a has k + m registers
+// a is set to have k + m registers 
+// to ensure that it can handle both the dividend 
+// and any potential remainder that may arise during the long division. 
+// This approach makes the function more flexible and capable of handling a wider range of division scenarios.
 // b has k registers
 // out[0] has length m + 1 -- quotient
 // out[1] has length k -- remainder
