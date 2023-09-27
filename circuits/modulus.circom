@@ -313,12 +313,17 @@ template ModulusWith252c(n) {
     }
   }
 }
-
+// Template for modulus operation with respect to (2^252 - q)
 template ModulusAgainst2Q() {
+  // Input signal representing a 254-bit number
   signal input in[254];
+  // Output signal representing the result of the modulus operation (253 bits)
   signal output out[253];
 
   var i;
+  for (i = 0; i < 254; i++) {
+    assert(in[i] == 0 || in[i] == 1);
+  }
   var q[253] = [1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1,
                 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0,
                 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1,
