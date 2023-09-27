@@ -198,6 +198,9 @@ template ModulusAgainst2P() {
                 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
                 1, 1, 1, 1, 1];
   var i;
+  for (i = 0; i < 256; i++) {
+    assert(in[i] == 0 || in[i] == 1);
+  }
 
   component sub = BinSub(256);
 
