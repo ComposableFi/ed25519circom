@@ -77,16 +77,11 @@ template ScalarMul(){
     var j;
 
     bits[0] = BitElementMulAny();
-    for(i=0;i<3;i++){
-        bits[0].dblIn[0][i] <== P[0][i];
-        bits[0].dblIn[1][i] <== P[1][i];
-        bits[0].dblIn[2][i] <== P[2][i];
-        bits[0].dblIn[3][i] <== P[3][i];
-
-        bits[0].addIn[0][i] <== P[0][i];
-        bits[0].addIn[1][i] <== P[1][i];
-        bits[0].addIn[2][i] <== P[2][i];
-        bits[0].addIn[3][i] <== P[3][i];
+    for (var i = 0; i < 3; i++) {
+        for (var j = 0; j < 4; j++) {
+            bits[0].dblIn[j][i] <== P[j][i];
+            bits[0].addIn[j][i] <== P[j][i];
+        }
     }
     bits[0].sel <== s[1];
 
