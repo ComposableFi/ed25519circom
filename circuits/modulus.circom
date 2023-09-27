@@ -178,9 +178,11 @@ in0─────────────┴─┼──┼──────�
 in254─────────────┴──┼───────────────────────┘                            
 in255────────────────┘ 
 */
-
+// Template for modulus operation with respect to 2^255 - 19
 template ModulusAgainst2P() {
+  // Input signal representing a 256-bit number
   signal input in[256];
+  // Output signal representing the result of the modulus operation (255 bits)
   signal output out[255];
 
   /* Binary representation for 2^255 − 19 from LSB to MSB format */
