@@ -28,51 +28,42 @@ template BitElementMulAny() {
 
     sel ==> selector.sel;
 
-    for(i=0;i<3;i++){
-        dblIn[0][i] ==> doubler.P[0][i];
-        dblIn[1][i] ==> doubler.P[1][i];
-        dblIn[2][i] ==> doubler.P[2][i];
-        dblIn[3][i] ==> doubler.P[3][i];
-    }
-   
-    for(i=0;i<3;i++){
-        doubler.out_2P[0][i] ==> adder.P[0][i];
-        doubler.out_2P[1][i] ==> adder.P[1][i];
-        doubler.out_2P[2][i] ==> adder.P[2][i];
-        doubler.out_2P[3][i] ==> adder.P[3][i];
+    for (var i = 0; i < 4; i++) {
+        for (var j = 0; j < 3; j++) {
+            dblIn[i][j] ==> doubler.P[i][j];
+        }
     }
 
-    for(i=0;i<3;i++){
-        addIn[0][i] ==> adder.Q[0][i];
-        addIn[1][i] ==> adder.Q[1][i];
-        addIn[2][i] ==> adder.Q[2][i];
-        addIn[3][i] ==> adder.Q[3][i];
+    for (var j = 0; j < 4; j++) {
+        for (var i = 0; i < 3; i++) {
+            doubler.out_2P[j][i] ==> adder.P[j][i];
+        }
     }
 
-    for(i=0;i<3;i++){
-        addIn[0][i] ==> selector.in[0][0][i];
-        addIn[1][i] ==> selector.in[0][1][i];
-        addIn[2][i] ==> selector.in[0][2][i];
-        addIn[3][i] ==> selector.in[0][3][i];
-
-        adder.R[0][i] ==> selector.in[1][0][i];
-        adder.R[1][i] ==> selector.in[1][1][i];
-        adder.R[2][i] ==> selector.in[1][2][i];
-        adder.R[3][i] ==> selector.in[1][3][i];
+    for (var j = 0; j < 4; j++) {
+        for (var i = 0; i < 3; i++) {
+            addIn[j][i] ==> adder.Q[j][i];
+        }
     }
-    
 
-    for(i=0;i<3;i++){
-        doubler.out_2P[0][i] ==> dblOut[0][i];
-        doubler.out_2P[1][i] ==> dblOut[1][i];
-        doubler.out_2P[2][i] ==> dblOut[2][i];
-        doubler.out_2P[3][i] ==> dblOut[3][i];
+    for (var j = 0; j < 2; j++) {
+        for (var i = 0; i < 4; i++) {
+            for (var k = 0; k < 3; k++) {
+                if (j == 0) {
+                    addIn[i][k] ==> selector.in[j][i][k];
+                } else {
+                    adder.R[i][k] ==> selector.in[j][i][k];
+                }
+            }
+        }
+    }
 
-        selector.out[0][i] ==> selectOut[0][i];
-        selector.out[1][i] ==> selectOut[1][i];
-        selector.out[2][i] ==> selectOut[2][i];
-        selector.out[3][i] ==> selectOut[3][i];
-    }   
+    for (var j = 0; j < 4; j++) {
+        for (var i = 0; i < 3; i++) {
+            doubler.out_2P[j][i] ==> dblOut[j][i];
+            selector.out[j][i] ==> selectOut[j][i];
+        }
+    }
 }
 
 template ScalarMul(){
