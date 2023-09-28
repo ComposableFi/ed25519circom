@@ -1,51 +1,74 @@
 pragma circom 2.0.0;
 include "point-addition.circom";
 
+// Template for a multiplexer with 2 inputs and 4 output signals
 template Multiplexor2() {
+    // Input signal for selecting the input (should be 0 or 1)
     signal input sel;
+
+    // Input signals representing the 2 sets of points (2 sets of 4 points each)
+    // Caller should ensure validity of these input points
     signal input in[2][4][3];
+
+    // Output signals for the selected set of points (4 points with 3 coordinates each)
     signal output out[4][3];
 
+    // Loop through the 4 points and 3 coordinates
     for (var j = 0; j < 4; j++) {
         for (var i = 0; i < 3; i++) {
+            // Use the selected input set (in[sel]) to output the corresponding point
+            // Output = (Selected Input Point - Other Input Point) * sel + Other Input Point
             out[j][i] <== (in[1][j][i] - in[0][j][i]) * sel + in[0][j][i];
         }
     }
 }
 
+// Template for bit element multiplication with point doubling and addition
 template BitElementMulAny() {
+    // Input signal for selecting the operation (should be 0 for doubling, 1 for addition)
     signal input sel;
-    signal input dblIn[4][3];
-    signal input addIn[4][3];
-    signal output dblOut[4][3];
-    signal output selectOut[4][3];
 
+    // Input signals representing the points for doubling and addition
+    // Caller should ensure validity of these input points
+    signal input dblIn[4][3]; // Points for doubling
+    signal input addIn[4][3]; // Points for addition
+
+    // Output signals for the result of doubling and the selection outcome
+    signal output dblOut[4][3]; // Result of doubling
+    signal output selectOut[4][3]; // Selection outcome
+
+    // Components for point doubling, point addition, and multiplexer
     component doubler = DoublePt();
     component adder = PointAdd();
     component selector = Multiplexor2();
 
     var i;
 
+    // Connect the 'sel' input to the selector component
     sel ==> selector.sel;
 
+    // Connect the input points for doubling to the doubler component
     for (var i = 0; i < 4; i++) {
         for (var j = 0; j < 3; j++) {
             dblIn[i][j] ==> doubler.P[i][j];
         }
     }
 
+    // Connect the output of the doubler component to the input points for addition
     for (var j = 0; j < 4; j++) {
         for (var i = 0; i < 3; i++) {
             doubler.out_2P[j][i] ==> adder.P[j][i];
         }
     }
 
+    // Connect the input points for addition to the adder component
     for (var j = 0; j < 4; j++) {
         for (var i = 0; i < 3; i++) {
             addIn[j][i] ==> adder.Q[j][i];
         }
     }
 
+    // Connect the input and output of the components to the multiplexer
     for (var j = 0; j < 2; j++) {
         for (var i = 0; i < 4; i++) {
             for (var k = 0; k < 3; k++) {
@@ -58,6 +81,7 @@ template BitElementMulAny() {
         }
     }
 
+    // Connect the outputs of the doubler and selector components to the template outputs
     for (var j = 0; j < 4; j++) {
         for (var i = 0; i < 3; i++) {
             doubler.out_2P[j][i] ==> dblOut[j][i];
@@ -66,16 +90,23 @@ template BitElementMulAny() {
     }
 }
 
+// Template for scalar multiplication of a point
 template ScalarMul(){
+    // Input signal for the scalar value 's' (should be a 255-bit scalar)
     signal input s[255];
+    // Input signal for the point 'P' to be multiplied
+    // Caller should ensure the validity of this input point
     signal input P[4][3];
+    // Output signal for the result of scalar multiplication 'sP'
     signal output sP[4][3];
 
+    // Array to store components for bit element multiplication
     component bits[254];
 
     var i;
     var j;
 
+    // Create the first bit element multiplication component
     bits[0] = BitElementMulAny();
     for (var i = 0; i < 3; i++) {
         for (var j = 0; j < 4; j++) {
@@ -85,6 +116,7 @@ template ScalarMul(){
     }
     bits[0].sel <== s[1];
 
+    // Create the remaining bit element multiplication components
     for (var i = 1; i < 254; i++) {
         bits[i] = BitElementMulAny();
         for (var j = 0; j < 3; j++) {
@@ -96,17 +128,21 @@ template ScalarMul(){
         s[i + 1] ==> bits[i].sel;
     }
 
+    // Prime 'p' for point addition
     var prime_p[3] = [38685626227668133590597613, 38685626227668133590597631, 38685626227668133590597631];
+    // Subtract 'P' from 'p' for the final addition
     component sub_x = ChunkedSub(3, 85);
     for(i=0;i<3;i++){
         sub_x.a[i] <== prime_p[i];
         sub_x.b[i] <== P[0][i];
     }
+    // Subtract 'P' from 'p' for the final addition
     component sub_t = ChunkedSub(3, 85);
     for(i=0;i<3;i++){
         sub_t.a[i] <== prime_p[i];
         sub_t.b[i] <== P[3][i];
     }
+    // Final point addition component
     component finaladder = PointAdd();
     for(i=0;i<3;i++){
         for (var j = 0; j < 4; j++) {
@@ -118,6 +154,8 @@ template ScalarMul(){
         finaladder.Q[2][i] <== P[2][i];
         finaladder.Q[3][i] <== sub_t.out[i];
     }
+
+    // Selector for the last operation (doubling or addition)
     component lastSel = Multiplexor2();
     s[0] ==> lastSel.sel;
     
@@ -128,6 +166,7 @@ template ScalarMul(){
         }
     }
 
+    // Output the final result of scalar multiplication
     for(i = 0; i < 3; i++){
         for (j = 0; j < 4; j++) {
             sP[j][i] <== lastSel.out[j][i];
