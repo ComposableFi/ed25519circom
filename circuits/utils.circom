@@ -45,6 +45,8 @@ function long_gt(k, a, b) {
 // b has k registers
 // a >= b
 function long_sub(n, k, a, b) {
+    assert(n * k <= 1000);
+
     // Initialize an array to store the difference
     var diff[100];
     // Initialize borrow as 0, representing no borrow initially
@@ -77,6 +79,8 @@ function long_sub(n, k, a, b) {
 // a is a n-bit scalar
 // b has k registers
 function long_scalar_mult(n, k, a, b) {
+    assert(n * k <= 500);
+
     // Initialize an array to store the output
     var out[100];
 
@@ -109,6 +113,8 @@ function long_scalar_mult(n, k, a, b) {
 //   - implement long division of two multi-register integers
 // b[k-1] must be nonzero!
 function long_div(n, k, a, b) {
+    assert(n * k <= 500);
+
     var out[2][100];
 
     var remainder[200];
@@ -164,6 +170,8 @@ function long_div(n, k, a, b) {
 // assumes leading digit of b is at least 2 ** (n - 1)
 // 0 <= a < (2**n) * b
 function short_div_norm(n, k, a, b) {
+   assert(n * k <= 500);
+
    var qhat = (a[k] * (1 << n) + a[k - 1]) \ b[k - 1];
    if (qhat > (1 << n) - 1) {
       qhat = (1 << n) - 1;
@@ -193,6 +201,8 @@ function short_div_norm(n, k, a, b) {
 // b has k registers
 // 0 <= a < (2**n) * b
 function short_div(n, k, a, b) {
+    assert(n * k <= 500);
+
    // Calculate the scale factor for normalization
    var scale = (1 << n) \ (1 + b[k - 1]);
    // Create arrays to store normalized versions of a and b
@@ -218,6 +228,8 @@ function short_div(n, k, a, b) {
 // out[0] has length 2 * k
 // adapted from BigMulShortLong and LongToShortNoEndCarry2 witness computation
 function prod(n, k, a, b) {
+    assert(n * k <= 500);
+
     // Create an array to store intermediate product values
     // first compute the intermediate values. taken from BigMulShortLong
     var prod_val[100]; // length is 2 * k - 1
