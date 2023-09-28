@@ -57,11 +57,14 @@ template ChunkedAdd(m, n, base){
   // Perform the addition and carry propagation
   for (i = 0; i < m; i++){
     // Calculate the current output by adding the partial sum and carry
-    out[i] <-- (psum[i] + carry[i]) % power;
+    var currentSum = psum[i] + carry[i];
+    out[i] <-- currentSum % power;
     // Calculate the next carry by dividing the sum by the base (e.g., binary)
-    carry[i + 1] <-- (psum[i] + carry[i]) \ power;
+    var nextCarry = currentSum \ power;
+    carry[i + 1] <-- nextCarry;
+    
     // Ensure that the sum and carry satisfy the relationship
-    psum[i] + carry[i] === carry[i + 1] * power + out[i];
+    assert(currentSum == nextCarry * power + out[i]);
   }
 
   // Continue carry propagation for the remaining outputs
