@@ -6,17 +6,21 @@ include "chunkedadd.circom";
 include "modulus.circom";
 
 
+// Template for point addition on an elliptic curve
 template PointAdd(){
 
     //Points are represented as tuples (X, Y, Z, T) of extended coordinates, with x = X/Z, y = Y/Z, x*y = T/Z
 
+    // Constants used for point addition
     var constant_neg_d[3] = [36453506357546404448470858,34096743896386538864219637,13898602798132607198219823];
     var constant_d[3] = [2232119870121729142126755,4588882331281594726377994,24787023429535526392377808];
     var i;
     var base=85;
 
+    // Input points P and Q (caller should ensure validity)
     signal input P[4][3];
     signal input Q[4][3];
+    // Output point R (should be a valid point)
     signal output R[4][3];
 
     // Define the formulas used for point addition
@@ -30,6 +34,7 @@ template PointAdd(){
     component T_1T_2 = ChunkedMul(3, 3, base);
     component Z_1Z_2 = ChunkedMul(3, 3, base);
 
+    // Initialize and connect the multiplication components
     for(i=0;i<3;i++){
         X_1X_2.in1[i] <== P[0][i];
         X_1X_2.in2[i] <== Q[0][i];
@@ -64,11 +69,13 @@ template PointAdd(){
         T_1T_2_neg_d.in2[i] <== constant_neg_d[i];
     }
 
+    // Define components for chunked additions
     component e_add = ChunkedAdd(6,2,base);
     component f_add = ChunkedAdderIrregular(9,6,base);
     component g_add = ChunkedAdderIrregular(9,6,base);
     component h_add = ChunkedAdd(6,2,base);
     
+    // Connect inputs for chunked additions
     for(i=0;i<6;i++){
         e_add.in[0][i] <== X_1Y_2.out[i];
         e_add.in[1][i] <== X_2Y_1.out[i];
@@ -83,6 +90,7 @@ template PointAdd(){
         g_add.a[i] <== T_1T_2_d.out[i];
     }
 
+    // Define components for final modulus operations
     component final_mul1 = ChunkedMul(10, 7, base);
     component final_mul2 = ChunkedMul(10, 7, base);
     component final_mul3 = ChunkedMul(10, 10, base);
@@ -102,6 +110,7 @@ template PointAdd(){
         final_mul3.in2[i] <== g_add.sum[i];
     }
 
+    // Define components for final modulus operations
     component final_modulo1 = ModulusWith25519Chunked51(17);
     component final_modulo2 = ModulusWith25519Chunked51(17);
     component final_modulo3 = ModulusWith25519Chunked51(20);
