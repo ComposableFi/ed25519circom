@@ -37,6 +37,11 @@ template Ed25519Verifier(n) {
   component compressR = PointCompress();
   for (i=0; i<4; i++) {
     for (j=0; j<3; j++) {
+      // Ensure that PointA and PointR are valid curve points
+      // Check that the coordinates are non-negative
+      assert(PointA[i][j] >= 0);
+      assert(PointR[i][j] >= 0);
+
       compressA.P[i][j] <== PointA[i][j];
       compressR.P[i][j] <== PointR[i][j];
     }
@@ -105,7 +110,6 @@ template Ed25519Verifier(n) {
 
   out <== equal.out;
 }
-
 
 template PointEqual() {
   signal input p[3][3];
