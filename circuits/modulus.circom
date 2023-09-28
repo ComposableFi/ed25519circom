@@ -431,16 +431,18 @@ template ModulusWith25519Chunked51(n) {
     }
   }
 }
+
 // Template for modulus operation with respect to a chunked 255-bit prime (2^255 - 19).
 // The input is divided into 4 chunks, and each chunk is compared to a corresponding chunk
 // of the prime. The output represents the result of the modulus operation (3 chunks).
-
 template ModulusAgainst2PChunked51() {
   // Input signal representing 4 chunks of the number
   signal input in[4];
   // Output signal representing the result of the modulus operation (3 chunks)
   signal output out[3];
   var i;
+
+  // Chunked representation of the prime 'p' (2^255 - 19)
   var p[4] = [38685626227668133590597613, 38685626227668133590597631, 38685626227668133590597631, 0];
   var base = 85;
 
@@ -449,6 +451,7 @@ template ModulusAgainst2PChunked51() {
     assert(in[i] >= 0);
   }
 
+  // Component for chunked subtraction
   component sub = ChunkedSub(4, base);
 
   in[3] * (in[3] - 1) === 0;
@@ -463,8 +466,13 @@ template ModulusAgainst2PChunked51() {
     mux.c[i][1] <== sub.out[i];
   }
 
+  // Set the multiplexer selector based on underflow (1 for underflow, 0 otherwise)
   mux.s <== 1 - sub.underflow;
+
+  // Output the reduced result (within the range [0, p-1])
   for (i = 0; i < 3; i++) {
     out[i] <== mux.out[i];
   }
+
+  // Note: The behavior for inputs greater than 2p should be clarified.
 }
