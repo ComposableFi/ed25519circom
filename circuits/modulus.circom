@@ -313,17 +313,20 @@ template ModulusWith252c(n) {
     }
   }
 }
-// Template for modulus operation with respect to (2^252 - q)
+
+// Template for modular reduction against a modulus q
 template ModulusAgainst2Q() {
-  // Input signal representing a 254-bit number
+  // Input: Binary array representing the value to be reduced
   signal input in[254];
-  // Output signal representing the result of the modulus operation (253 bits)
+  // Output: Reduced value modulo q
   signal output out[253];
 
   var i;
   for (i = 0; i < 254; i++) {
     assert(in[i] == 0 || in[i] == 1);
   }
+
+  // Modulus q as a binary array
   var q[253] = [1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1,
                 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0,
                 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 1,
@@ -337,25 +340,32 @@ template ModulusAgainst2Q() {
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1];
 
+  // Component for binary subtraction
   component sub = BinSub(254);
   for (i = 0; i < 253; i++) {
     sub.in[0][i] <== in[i];
     sub.in[1][i] <== q[i];
   }
 
+  // Handle the last bit of the subtraction differently
   sub.in[0][253] <== in[253];
   sub.in[1][253] <== 0;
 
+  // Component for multiplexing
   component mux = MultiMux1(253);
   for (i = 0; i < 253; i++) {
     mux.c[i][0] <== in[i];
     mux.c[i][1] <== sub.out[i];
   }
 
+  // Calculate the sign for the multiplexing
   mux.s <== 1 - sub.out[253];
+  // Output the reduced value modulo q
   for (i = 0; i < 253; i++) {
     out[i] <== mux.out[i];
   }
+
+  // Note: The behavior for inputs larger than 2q should be clarified.
 }
 
 // Template for modulus operation with respect to 2^255 - 19 using chunked arithmetic.
