@@ -66,13 +66,14 @@ template BinMulFast(m, n) {
       if (i!=0 || j!=0) {
         if ((numChunks2 > 1 && i==0 && j==1) || (numChunks2 ==1 && i==1 && j==0)) {
           adders[0] = BinAdd(m+n);
-          for (k=0; k<m+n; k++) {
-            adders[0].in[0][k] <== bitifiedProduct[0][k];
-            adders[0].in[1][k] <== bitifiedProduct[1][k];
-          }
         } else {
           adders[i*numChunks2 + j-1] = BinAdd(m+n);
-          for (k=0; k<m+n; k++) {
+        }
+        for (k=0; k<m+n; k++) {
+          if ((numChunks2 > 1 && i==0 && j==1) || (numChunks2 ==1 && i==1 && j==0)) {
+            adders[0].in[0][k] <== bitifiedProduct[0][k];
+            adders[0].in[1][k] <== bitifiedProduct[1][k];
+          } else {
             adders[i*numChunks2 + j-1].in[0][k] <== adders[i*numChunks2 + j-2].out[k];
             adders[i*numChunks2 + j-1].in[1][k] <== bitifiedProduct[i*numChunks2 + j][k];
           }
