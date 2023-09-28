@@ -156,10 +156,17 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
   carry[0] <== 0;
   // Calculate final binary product and carry
   for (j = 0; j < m+n-1; j++) {
-    out[j] <-- (sum[j] + carry[j]) % power;
-    carry[j+1] <-- (sum[j] + carry[j]) \ power;
-    sum[j]+carry[j] === carry[j+1] * power + out[j];
+    // Calculate the current output by adding the partial sum and carry
+    var currentSum = sum[j] + carry[j];
+    out[j] <-- currentSum % power;
+
+    var nextCarry = currentSum \ power;
+    carry[j + 1] <-- nextCarry;
+
+    // Ensure that the sum and carry satisfy the relationship
+    assert(currentSum == nextCarry * power + out[j]);
   }
+
   assert(carry[m+n-1] < power);
   // Set the final carry value as the most significant bit of the output
   out[m+n-1] <-- carry[m+n-1];
