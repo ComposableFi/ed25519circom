@@ -49,6 +49,10 @@ template PointCompress(){
         out[i+170] <== bits_y[2].out[i];
     }
 
-    out[255] <-- mod_x.out[0] & 1;
-    out[255] * (out[255] - 1) === 0;
+    var lastBit = mod_x.out[0] & 1;
+    out[255] <-- lastBit;
+
+    // Ensure that the right side of the <-- operator equals the left one
+    assert(out[255] == lastBit);
+    assert(out[255] * (out[255] - 1) == 0);
 }
