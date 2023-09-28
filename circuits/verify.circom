@@ -29,9 +29,14 @@ template Ed25519Verifier(n) {
                  [1, 0, 0],
                  [20943500354259764865654179, 24722277920680796426601402, 31289658119428895172835987]
                 ];
-
+                
   var i;
   var j;
+
+  // Ensure that the msg input contains valid binary data (bytes)
+  for (i = 0; i < n; i++) {
+    assert(msg[i] >= 0 && msg[i] <= 255);
+  }
 
   component compressA = PointCompress();
   component compressR = PointCompress();
@@ -70,6 +75,8 @@ template Ed25519Verifier(n) {
   // point multiplication s, G
   component pMul1 = ScalarMul();
   for(i=0; i<255; i++) {
+    // Ensure that the S input is boolean
+    assert(S[i] == 0 || S[i] == 1);
     pMul1.s[i] <== S[i];
   }
   for (i=0; i<4; i++) {
