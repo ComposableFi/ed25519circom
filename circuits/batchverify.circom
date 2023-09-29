@@ -22,6 +22,12 @@ template BatchVerify(n, m) {
   var i;
   var j;
   var k;
+
+  // Ensure that the msg input contains valid binary data (bytes)
+  for (i = 0; i < n; i++) {
+    assert(msg[i] >= 0 && msg[i] <= 255);
+  }
+
   // Components for individual verifiers
   component verifiers[m];
   for (i=0; i<m; i++) {
@@ -33,6 +39,8 @@ template BatchVerify(n, m) {
       verifiers[i].msg[j] <== msg[j];
     }
     for (j=0; j<255; j++) {
+      // Ensure that the S input is boolean
+      assert(S[i][j] == 0 || S[i][j] == 1);
       verifiers[i].S[j] <== S[i][j];
     }
 
