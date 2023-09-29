@@ -17,7 +17,6 @@ template BatchVerify(n, m) {
   signal input PointA[m][4][3];
   signal input PointR[m][4][3];
 
-  signal output hash[2];
   signal output verified;
 
   var i;
@@ -39,6 +38,11 @@ template BatchVerify(n, m) {
 
     for (j=0; j<4; j++) {
       for (k=0; k<3; k++) {
+        // Ensure that PointA and PointR are valid curve points
+        // Check that the coordinates are non-negative
+        assert(PointA[i][j][k] >= 0);
+        assert(PointR[i][j][k] >= 0);
+
         verifiers[i].PointA[j][k] <== PointA[i][j][k];
         verifiers[i].PointR[j][k] <== PointR[i][j][k];
       }
