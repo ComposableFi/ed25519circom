@@ -9,18 +9,17 @@ include "../node_modules/@electron-labs/sha512/circuits/sha512/sha512.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 include "../node_modules/circomlib/circuits/gates.circom";
 
-// Ed25519 signature verification template.
-// - n : length of message (bytes).
 template Ed25519Verifier(n) {
-  // Ensure n is a multiple of 8
   assert(n % 8 == 0);
-  // Input signal representing the message (n bytes)
+  
   signal input msg[n];
   
+  signal input A[256];
+  signal input R8[256];
+  signal input S[255];
+
   signal input PointA[4][3];
   signal input PointR[4][3];
-
-  signal input S[255];
 
   signal output out;
 
@@ -29,34 +28,29 @@ template Ed25519Verifier(n) {
                  [1, 0, 0],
                  [20943500354259764865654179, 24722277920680796426601402, 31289658119428895172835987]
                 ];
-                
+
   var i;
   var j;
-
-  // Ensure that the msg input contains valid binary data (bytes)
-  for (i = 0; i < n; i++) {
-    assert(msg[i] >= 0 && msg[i] <= 255);
-  }
 
   component compressA = PointCompress();
   component compressR = PointCompress();
   for (i=0; i<4; i++) {
     for (j=0; j<3; j++) {
-      // Ensure that PointA and PointR are valid curve points
-      // Check that the coordinates are non-negative
-      assert(PointA[i][j] >= 0);
-      assert(PointR[i][j] >= 0);
-
       compressA.P[i][j] <== PointA[i][j];
       compressR.P[i][j] <== PointR[i][j];
     }
   }
 
-  component hash = Sha512(n + 256 + 256);
+  for (i=0; i<256; i++) {
+    compressA.out[i] === A[i];
+    compressR.out[i] === R8[i];
+  }
+
+  component hash = Sha512(n+256+256);
   for (i=0; i<256; i+=8) {
     for(j=0; j<8; j++) {
-      hash.in[i+j] <== compressR.out[i+(7-j)];
-      hash.in[256+i+j] <== compressA.out[i+(7-j)];
+      hash.in[i+j] <== R8[i+(7-j)];
+      hash.in[256+i+j] <== A[i+(7-j)];
     }
   }
   for (i=0; i<n; i+=8) {
@@ -75,8 +69,6 @@ template Ed25519Verifier(n) {
   // point multiplication s, G
   component pMul1 = ScalarMul();
   for(i=0; i<255; i++) {
-    // Ensure that the S input is boolean
-    assert(S[i] == 0 || S[i] == 1);
     pMul1.s[i] <== S[i];
   }
   for (i=0; i<4; i++) {
@@ -183,6 +175,9 @@ template PointEqual() {
   and1[0].a <== equal[0][0].out;
   and1[0].b <== equal[1][0].out;
 
+  // CVF15 audit fix
+  component and2_2 = AND();
+
   for (i=1; i<3; i++) {
     for (j = 0; j < 2; j++) {
       equal[j][i] = IsEqual();
@@ -194,12 +189,18 @@ template PointEqual() {
     and1[i].a <== equal[0][i].out;
     and1[i].b <== equal[1][i].out;
 
-    and2[i-1] = AND();
-    and2[i-1].a <== and1[i-1].out;
-    and2[i-1].b <== and1[i].out;
+    // and2[i-1] = AND();
+    // and2[i-1].a <== and1[i-1].out;
+    // and2[i-1].b <== and1[i].out;
+    // audit fix CVF15
+    if (i == 2) {
+      and2_2.a <== and1[i - 1].out;
+      and2_2.b <== and1[i].out;
+    }
+
   }
 
-  out <== and2[1].out;
+  out <== and2_2.out;
 }
 
-// component main = Ed25519Verifier(16);
+component main = Ed25519Verifier(16);
