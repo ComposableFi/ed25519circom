@@ -7,12 +7,18 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/exec"
+	"sync"
 	"sync/atomic"
 )
 
-// The `json:"whatever"` bit is a way to tell the JSON
-// encoder and decoder to use those names instead of the
-// capitalised names
+const (
+	NOT_RUNNING         = "not_running"
+	IN_PROGRESS         = "in_progress"
+	EXECUTION_COMPLETED = "execution_completed"
+	EXECUTION_FAILED    = "execution_failed"
+)
+
 type ZKProof struct {
 	Proof []byte `json:"proof"`
 }
@@ -33,9 +39,18 @@ var goodToGo Message = Message{
 	Message: "prover is ready",
 }
 
-var proofInProgress *atomic.Bool = &atomic.Bool{}
+// SafeCounter is safe to use concurrently.
+type CurrentExecutionCode struct {
+	mu     sync.Mutex
+	Status string
+}
 
-func tomHandler(w http.ResponseWriter, r *http.Request) {
+var proofInProgress *atomic.Bool = &atomic.Bool{}
+var currentExecution *CurrentExecutionCode = &CurrentExecutionCode{
+	Status: NOT_RUNNING,
+}
+
+func proofHandler(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case "GET":
 		// Just send out the JSON version of 'tom'
@@ -43,19 +58,26 @@ func tomHandler(w http.ResponseWriter, r *http.Request) {
 			j, _ := json.Marshal(busyMessgage)
 			w.Write(j)
 		} else {
-			j, _ := json.Marshal(goodToGo)
+			var msg Message = Message{
+				Message: currentExecution.Status,
+			}
+			j, _ := json.Marshal(msg)
 			w.Write(j)
 
 		}
 	case "POST":
 
 		if proofInProgress.Load() {
-			j, _ := json.Marshal(proof)
+			j, _ := json.Marshal(busyMessgage)
 			w.Write(j)
+
 		} else {
 			proofInProgress.Store(true)
 			j, _ := json.Marshal(proof)
 			w.Write(j)
+			// fake completion
+			go calculateProof()
+
 		}
 
 	default:
@@ -64,13 +86,26 @@ func tomHandler(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func calculateProof() bool {
+func calculateProof() {
 	proofInProgress.Store(true)
-	return true
+	cmd := exec.Command("echo", "hello")
+	if err := cmd.Run(); err != nil {
+		fmt.Println("Error: ", err)
+		currentExecution.mu.Lock()
+		currentExecution.Status = EXECUTION_FAILED
+		currentExecution.mu.Unlock()
+		proofInProgress.Store(false)
+		return
+	}
+	currentExecution.mu.Lock()
+	currentExecution.Status = EXECUTION_COMPLETED
+	currentExecution.mu.Unlock()
+	proofInProgress.Store(false)
+
 }
 
 func main() {
-	http.HandleFunc("/zk_proof", tomHandler)
+	http.HandleFunc("/zk_proof", proofHandler)
 	log.Println("Go!")
 	err := http.ListenAndServe(":8888", nil)
 	if errors.Is(err, http.ErrServerClosed) {
