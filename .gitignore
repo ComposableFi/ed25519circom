@@ -16,3 +16,7 @@ remix-compiler.config.js
 verify_js/
 verify_cpp/
 .idea
+
+
+# binaries
+zk-prover-server
