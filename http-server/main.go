@@ -31,8 +31,8 @@ type ZKProof struct {
 }
 
 type Message struct {
-	Message string   `json:"message"`
-	Proof   *ZKProof `json: "proof"`
+	Message string `json:"message"`
+	Proof   string `json:"proof"` // base 64 encoded
 }
 
 var proof *ZKProof = &ZKProof{
@@ -74,11 +74,10 @@ func proofHandler(w http.ResponseWriter, r *http.Request) {
 				Message: currentExecution.Status,
 			}
 			if currentExecution.Status == EXECUTION_COMPLETED {
-				msg.Proof = proof
-			} else {
-				j, _ := json.Marshal(msg)
-				w.Write(j)
+				msg.Proof = proof.Proof
 			}
+			j, _ := json.Marshal(msg)
+			w.Write(j)
 
 		}
 	case "POST":
