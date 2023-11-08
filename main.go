@@ -87,10 +87,11 @@ func proofHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func calculateProof() {
+	log.Println("ZK prover: calling prover")
 	proofInProgress.Store(true)
 	cmd := exec.Command("echo", "hello")
 	if err := cmd.Run(); err != nil {
-		fmt.Println("Error: ", err)
+		log.Print("ZK prover: error during execution - ", err)
 		currentExecution.mu.Lock()
 		currentExecution.Status = EXECUTION_FAILED
 		currentExecution.mu.Unlock()
@@ -100,13 +101,13 @@ func calculateProof() {
 	currentExecution.mu.Lock()
 	currentExecution.Status = EXECUTION_COMPLETED
 	currentExecution.mu.Unlock()
+	log.Print("ZK prover: execution succeed")
 	proofInProgress.Store(false)
 
 }
 
 func main() {
 	http.HandleFunc("/zk_proof", proofHandler)
-	log.Println("Go!")
 	err := http.ListenAndServe(":8888", nil)
 	if errors.Is(err, http.ErrServerClosed) {
 		fmt.Printf("server closed\n")
