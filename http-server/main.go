@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,20 +20,31 @@ const (
 	EXECUTION_FAILED    = "execution_failed"
 )
 
+type ProverInput struct {
+	PublicKeys []byte `json:"public_keys"`
+	Signatures []byte `json:"signatures"`
+	Messages   []byte `json:"messages"`
+}
+
 type ZKProof struct {
-	Proof []byte `json:"proof"`
+	Proof string `json:"proof"` // base 64 encoded
 }
 
 type Message struct {
-	Message string `json:"message"`
+	Message string   `json:"message"`
+	Proof   *ZKProof `json: "proof"`
 }
 
 var proof *ZKProof = &ZKProof{
-	Proof: []byte{0, 1},
+	Proof: base64.StdEncoding.EncodeToString([]byte{1, 2}), // mock base64 encoding proof
+}
+
+var proofSubmittedMessage Message = Message{
+	Message: "proof submitted",
 }
 
 var busyMessgage Message = Message{
-	Message: "prover is busy - try later",
+	Message: "prover is busy",
 }
 
 var goodToGo Message = Message{
@@ -61,8 +73,12 @@ func proofHandler(w http.ResponseWriter, r *http.Request) {
 			var msg Message = Message{
 				Message: currentExecution.Status,
 			}
-			j, _ := json.Marshal(msg)
-			w.Write(j)
+			if currentExecution.Status == EXECUTION_COMPLETED {
+				msg.Proof = proof
+			} else {
+				j, _ := json.Marshal(msg)
+				w.Write(j)
+			}
 
 		}
 	case "POST":
@@ -73,7 +89,7 @@ func proofHandler(w http.ResponseWriter, r *http.Request) {
 
 		} else {
 			proofInProgress.Store(true)
-			j, _ := json.Marshal(proof)
+			j, _ := json.Marshal(proofSubmittedMessage)
 			w.Write(j)
 			// fake completion
 			go calculateProof()
