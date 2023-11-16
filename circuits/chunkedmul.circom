@@ -107,7 +107,7 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
   signal output out[m+n]; // Binary output product with 'm + n' bits
 
   // Define the base for calculations (2^51 multiplier)
-  var power =  2 ** base;
+  var power = 2 ** base;
 
   // Loop variables
   var i;
@@ -174,6 +174,7 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     currentSum === carry[j+1] * power + out[j];
   }
 
+  assert(carry[m+n-1] < power);
   // Set the final carry value as the most significant bit of the output
   out[m+n-1] <-- carry[m+n-1];
 
