@@ -98,12 +98,18 @@ template fulladder() {
     bit2 * (bit2 - 1) === 0;
     carry * (carry - 1) === 0;
 
+    signal xor;
+    signal carryOutVal;
+
+    xor <-- bit1 + bit2 + carry - 2 * (bit1 * bit2 + bit1 * carry + bit2 * carry) + 4 * bit1 * bit2 * carry;
+    carryOutVal <-- bit1 * bit2 + bit1 * carry + bit2 * carry - 2 * bit1 * bit2 * carry;
+
     // Calculate val using XOR operation
-    val <-- bit1 + bit2 + carry - 2 * (bit1 * bit2 + bit1 * carry + bit2 * carry) + 4 * bit1 * bit2 * carry;
+    val <== xor;
     // Assert that val is a boolean (0 or 1)
     val * (val - 1) === 0;
     // Calculate the carry-out using simplified expression
-    carry_out <-- bit1 * bit2 + bit1 * carry + bit2 * carry - 2 * bit1 * bit2 * carry;
+    carry_out <== carryOutVal;
     // Assert that carry_out is a boolean (0 or 1)
     carry_out * (carry_out - 1) === 0;
 }
@@ -122,13 +128,13 @@ template onlycarry() {
     carry * (carry - 1) === 0;
 
     // Calculate the result of the addition modulo 2 using simplified expression
-    val <-- bit + carry - 2 * bit * carry;
+    val <== bit + carry - 2 * bit * carry;
 
     // Assert that val is a boolean (0 or 1)
     val * (val - 1) === 0;
 
     // Calculate the carry-out using simplified expression
-    carry_out <-- bit * carry;
+    carry_out <== bit * carry;
 
     // Assert that carry_out is a boolean (0 or 1)
     carry_out * (carry_out - 1) === 0;
