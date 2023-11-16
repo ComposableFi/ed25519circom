@@ -71,12 +71,19 @@ template ChunkedAdd(m, n, base){
     currentSum === carry[i + 1] * power + out[i];
   }
 
+  signal remainders[numOutputs];
+  signal quotients[numOutputs];
+
   // Continue carry propagation for the remaining outputs
   for (i = m; i < numOutputs-1; i++) {
     // Calculate the current output by taking modulo base
-    out[i] <-- carry[i] % power;
+    remainders[i] <-- carry[i] % power;
+    out[i] <== remainders[i];
+
     // Calculate the next carry
-    carry[i + 1] <-- carry[i] \ power;
+    quotients[i] <-- carry[i] \ power;
+    carry[i + 1] <== quotients[i];
+    
     // Ensure that the intermediate carry and out values stay within range
     assert((psum[i] + carry[i]) < (power * 2));
   }
