@@ -5,7 +5,7 @@ include "binadd.circom";
 template BinSub(nBits) {
   // Ensure nBits is a non-negative integer
   assert(nBits >= 0);
-  // Define two input arrays of nBits each
+  // Define two input arrays of nBits each, The input value is 0 or 1
   signal input in[2][nBits];
    // Define an output array of nBits+1
   signal output out[nBits];
