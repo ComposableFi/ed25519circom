@@ -2,7 +2,7 @@ pragma circom 2.0.0;
 
 template BinAdd(nBits){
     // Ensure nBits is a non-negative integer
-    assert(nBits >= 0);
+    assert(nBits > 0);
     // Define two input arrays of nBits each
     signal input in[2][nBits];
     // Define an output array of nBits+1
