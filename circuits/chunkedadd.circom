@@ -83,7 +83,7 @@ template ChunkedAdd(m, n, base){
     // Calculate the next carry
     quotients[i] <-- carry[i] \ power;
     carry[i + 1] <== quotients[i];
-    
+
     // Ensure that the intermediate carry and out values stay within range
     assert((psum[i] + carry[i]) < (power * 2));
   }
@@ -136,13 +136,22 @@ template ChunkedAdderIrregular(m, n, base){
     // Initialize the first carry as 0
     carry[0] <== 0;
 
+    signal remainders[m + 1];
+    signal quotients[m + 1];
+
     // Perform addition and carry propagation
     for (var i = 0; i < m; i++){
-        sum[i] <-- (psum[i] + carry[i]) % power;
-        carry[i + 1] <-- (psum[i] + carry[i]) \ power;
+        var currentSum = psum[i] + carry[i];
+
+        remainders[i] <-- currentSum % power;
+        sum[i] <== remainders[i];
+
+        quotients[i] <-- currentSum \ power;
+        carry[i + 1] <== quotients[i];
+
         // Ensure that the carry mechanism and final sum values are within range
-        assert((psum[i] + carry[i]) < (power * 2));
-        psum[i] + carry[i] === carry[i + 1] * power + sum[i];
+        assert(currentSum < (power * 2));
+        currentSum === carry[i + 1] * power + sum[i];
     }
 
     // The last output is the final carry
