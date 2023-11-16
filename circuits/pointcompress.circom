@@ -63,13 +63,10 @@ template PointCompress(){
     }
 
     // Calculate and assert the last bit of the compressed point
-    var lastBit = mod_x.out[0] & 1;
-    out[255] <-- lastBit;
-
-    // Ensure that the right side of the <-- operator equals the left one
-    assert(out[255] == lastBit);
-    // Ensure that the last bit is either 0 or 1
-    assert(out[255] * (out[255] - 1) == 0);
+    signal lastBit;
+    lastBit <-- mod_x.out[0] & 1;
+    out[255] <== lastBit;
+    out[255] * (out[255] - 1) === 0;
 
     // Note: The caller should ensure that the input coordinates are valid for the curve
     // and meet the requirements of the specific curve parameters used in this template.
