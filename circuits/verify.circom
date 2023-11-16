@@ -211,4 +211,4 @@ template PointEqual() {
   out <== and2_2.out;
 }
 
-// component main = Ed25519Verifier(16);
+// component main {public [msg, S]} = Ed25519Verifier(16);
