@@ -72,6 +72,7 @@ template ModSubThree(base) {
   signal input c;
 
   // Assert that each input value is within the specified range
+  assert(a - b - c + (1 << base) >= 0);
   assert(a >= 0 && a < (1 << base));
   assert(b >= 0 && b < (1 << base));
   assert(c >= 0 && c < (1 << base));
@@ -84,7 +85,7 @@ template ModSubThree(base) {
   component it = LessThanPower(base);
 
   // Calculate the subtraction result and connect it to the lt component
-  it.in <== a- b - c;
+  it.in <== a - b - c;
 
   // Calculate the borrow by inverting the lt component's output
   borrow <== 1 - it.out;
