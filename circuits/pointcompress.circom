@@ -9,6 +9,8 @@ include "../node_modules/circomlib/circuits/bitify.circom";
 // Caller should ensure that the input coordinates are valid for the curve
 template PointCompress(){
     // Input: Coordinates of the point P[4][3] to be compressed
+    // `PointA` is the point representing the public key on the elliptic curve (encoded in base 2^85 for brevity)
+    // `PointR` is the point representing the R8 value on the elliptic curve (encoded in base 2^85)
     signal input P[4][3];
     // Output: Compressed point representation as a 256-bit array
     signal output out[256];
