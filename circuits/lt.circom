@@ -14,11 +14,12 @@ template LessThanPower(base) {
   // Calculate whether the input number is less than 2^base
   // If (in >> base) is greater than 0, it means the input is greater than or equal to 2^base, so we subtract 1 to get 0, otherwise we get 1.
   temp <-- 1 - ((in >> base) > 0);
-  out <== temp;
 
   // Ensure that 'out' is either 0 or 1
-  assert(out == 0 || out == 1);
-  out * (out - 1) === 0;
+  assert(temp == 0 || temp == 1);
+  temp * (temp - 1) === 0;
+
+  out <== temp;
 }
 
 // Define a template for comparing two values and determining if the first is less than the second, bounded by a base value.
@@ -40,9 +41,10 @@ template LessThanBounded(base) {
   // Determine if in[0] is less than in[1]
   signal compare;
   compare <-- in[0] < in[1];
-  out <== compare;
 
   // Ensure that 'out' is either 0 or 1
-  assert(out == 0 || out == 1);
-  out * (out - 1) === 0;
+  assert(compare == 0 || compare == 1);
+  compare * (compare - 1) === 0;
+
+  out <== compare;
 }
