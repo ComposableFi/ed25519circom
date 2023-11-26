@@ -289,16 +289,6 @@ function mod_exp(n, k, a, p, e) {
 
     // fix CVF-4
     assert(p[0] != 0);
-
-    // Check if the most significant register of prime p is zero
-    // var leadingRegisterZero = (p[0] === 0);
-
-    // if (leadingRegisterZero) {
-         
-    //     // Throw an error indicating the issue with the prime number
-    //     throw new Error("The most significant register of prime p is zero");
-        
-    // }
     // End of CVF-4
 
     var eBits[500]; // length is k * n
