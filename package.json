@@ -28,7 +28,8 @@
   "author": "rahulghangas, garvitgoel, BakerStreetPhantom, suniljalandhra",
   "license": "UNLICENSED",
   "dependencies": {
-    "@electron-labs/sha512": "^1.0.4"
+    "@electron-labs/sha512": "^1.0.4",
+    "tweetnacl": "^1.0.3"
   },
   "devDependencies": {
     "@nomiclabs/hardhat-ethers": "^2.1.1",
