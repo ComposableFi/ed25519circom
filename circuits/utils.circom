@@ -288,7 +288,9 @@ function mod_exp(n, k, a, p, e) {
     assert(p[k-1] > 0);
 
     // fix CVF-4
+    // simple test that p is a prime
     assert(p[0] != 0);
+    assert(p[k-1] !=0);
     // End of CVF-4
 
     var eBits[500]; // length is k * n

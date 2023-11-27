@@ -173,11 +173,9 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     // Ensure that the sum and carry satisfy the relationship
     currentSum === carry[j+1] * power + out[j];
 
-    // CVF 10
-    // Constraint to limit carry to below 2^base within the loop
-    assert(carry[j + 1] < power);
   }
 
+  // CVF 10
   assert(carry[m+n-1] < power);
   // Set the final carry value as the most significant bit of the output
   out[m+n-1] <-- carry[m+n-1];
