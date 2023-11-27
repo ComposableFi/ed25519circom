@@ -65,4 +65,4 @@ template BatchVerify(n, m) {
   verified <== verifiedNum.out;
 }
 
-component main = BatchVerify(16, 4);
+component main = BatchVerify(16, 2);

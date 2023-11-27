@@ -4,11 +4,11 @@ const wasmTester = require("circom_tester").wasm;
 const crypto = require("crypto");
 const utils = require("./utils");
 const { bigInt } = require("fast-check");
-
+const { writeFileSync } = require("fs");
 
 // describe('Batch Verification', () => {
 //   describe('when testing against three test vectors with 16 bits of message', () => {
-//     it('should verify correctly', async () => { 
+//     it('should verify correctly', async () => {
 //       const cir = await wasmTester(path.join(__dirname, 'circuits', 'batchverify.circom'));
 //       const pointA = [
 //         [
@@ -208,16 +208,20 @@ describe("Batch Verification test", () => {
       );
 
       // get input data
-      const { msgs, sigs, public_keys } = utils.get_input_data(4)
+      const { msgs, sigs, public_keys } = utils.get_input_data(2);
 
       // get input json
-      const { bitsMsg, bitsS, PointA, PointR } = utils.get_input(msgs, sigs, public_keys);
+      const { bitsMsg, bitsS, PointA, PointR } = utils.get_input(
+        msgs,
+        sigs,
+        public_keys
+      );
 
       for (let i in PointA) {
         if (PointA[i].length == 4) {
           for (let j in PointA[i]) {
             if (PointA[i][j].length == 4) {
-              PointA[i][j] = PointA[i][j].slice(0, 3)
+              PointA[i][j] = PointA[i][j].slice(0, 3);
             }
           }
         }
@@ -227,7 +231,7 @@ describe("Batch Verification test", () => {
         if (PointR[i].length == 4) {
           for (let j in PointR[i]) {
             if (PointR[i][j].length == 4) {
-              PointR[i][j] = PointR[i][j].slice(0, 3)
+              PointR[i][j] = PointR[i][j].slice(0, 3);
             }
           }
         }
@@ -277,7 +281,6 @@ describe("Batch Verification test", () => {
       // console.log("chunkA:", chunkA)
       // console.log("chunkR:", chunkR)
 
-
       // const bufMsg = utils.bigIntToLEBuffer(data);
       // const bitsMsg1 = utils.buffer2bits(data);
 
@@ -289,11 +292,12 @@ describe("Batch Verification test", () => {
         S: bitsS,
         PointA: PointA,
         PointR: PointR,
-      }
-      const witness = await cir.calculateWitness(
-        inputJson,
-        true
-      );
+      };
+
+      // write batchinput.json to a file
+      writeFileSync(`./batchinput.json`, JSON.stringify(inputJson, null, 2));
+
+      const witness = await cir.calculateWitness(inputJson, true);
       assert.ok(witness[3] === 0n);
     });
   });

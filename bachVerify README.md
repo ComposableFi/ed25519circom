@@ -46,3 +46,29 @@ With these options we generate three types of files:
 - `--c` : it generates the directory batchverify_cpp that contains several files (batchverify.cpp, batchverify.dat, and other common files for every compiled program like main.cpp, MakeFile, etc) needed to compile the C code to generate the witness.
 
 `Notice`: If you encounter `JavaScript Heap Out of Memory Error` during operation, please refer to the [documentation](https://www.makeuseof.com/javascript-heap-out-of-memory-error-fix/) to solve it.
+
+### 2.3. Computing the witness
+
+Enter in the directory `batchverify_js`, add the input in a file `batchinput.json` (Simply copy the `batchinput.json` in the root directory of the project) and execute:
+
+```bash=
+node generate_witness.js batchverify.wasm batchinput.json witness.wtns
+```
+
+### 2.4. Proving circuits
+
+#### 2.4.1. Powers of Tau
+
+First, re-enter the `circuits` directory, we start a new "powers of tau" ceremony:
+
+```bash=
+snarkjs powersoftau new bn128 23 pot23_0000.ptau -v
+```
+
+Then, we contribute to the ceremony:
+
+```bash=
+snarkjs powersoftau contribute pot23_0000.ptau pot23_0001.ptau --name="First contribution" -v
+```
+
+Now, we have the contributions to the powers of tau in the file `pot23_0001.ptau` and we can proceed with the `Phase 2`.
