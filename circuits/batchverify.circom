@@ -65,4 +65,6 @@ template BatchVerify(n, m) {
   verified <== verifiedNum.out;
 }
 
+
+// 2 messages each contain 16 bytes
 component main = BatchVerify(16, 2);
