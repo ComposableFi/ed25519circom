@@ -119,7 +119,10 @@ This step can use `rapidsnark` to speed up the generation of zkSnark proofs, ple
 So you can replace snarkjs command by this one:
 
 ```bash=
-./build/prover <verify_0001.zkey> <witness.wtns> <proof.json> <public.json>
+./package/bin/prover <batchverify_0001.zkey> <witness.wtns> <proof.json> <public.json>
+
+example:
+./package/bin/prover batchverify_0001.zkey ./batchverify_js/witness.wtns proof.json public.json
 ```
 
 #### 2.4.4. Verifying a Proof
