@@ -66,5 +66,5 @@ template BatchVerify(n, m) {
 }
 
 
-// 2 messages each contain 16 bytes
-component main = BatchVerify(16, 2);
+// 4 messages each contain 16 bytes
+component main = BatchVerify(16, 4);
