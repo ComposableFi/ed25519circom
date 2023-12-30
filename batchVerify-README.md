@@ -181,7 +181,43 @@ The [algorithm](https://datatracker.ietf.org/doc/html/rfc8032#section-6) we foll
 
 You can find all helper functions to change encodings from well-known formats to circuit friendly formats [here](https://github.com/Electron-Labs/ed25519-circom/blob/master/test/utils.js)
 
-### 2. Circuit infomation
+### 2. Input.json format
+
+In your JSON file, you'll structure the input data like this:
+
+`
+{
+  "msg": [
+    [/* Your first message bytes here */],
+    [/* Your second message bytes here */],
+    [/* Your third message bytes here */],
+    [/* Your fourth message bytes here */]
+  ],
+  "msgLengths": [
+    /* Lengths of your messages corresponding to msg array */
+  ],
+  "S": [
+    [/* Your S values for message 1 */],
+    [/* Your S values for message 2 */],
+    [/* Your S values for message 3 */],
+    [/* Your S values for message 4 */]
+  ],
+  "PointA": [
+    [/* Your PointA values for message 1 */],
+    [/* Your PointA values for message 2 */],
+    [/* Your PointA values for message 3 */],
+    [/* Your PointA values for message 4 */]
+  ],
+  "PointR": [
+    [/* Your PointR values for message 1 */],
+    [/* Your PointR values for message 2 */],
+    [/* Your PointR values for message 3 */],
+    [/* Your PointR values for message 4 */]
+  ]
+}
+`
+
+### 2. Circuit information
 
 #### 2.1. `1 message`
 
