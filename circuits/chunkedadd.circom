@@ -60,6 +60,9 @@ template ChunkedAdd(m, n, base){
   signal temp[m];
 
   // Perform the addition and carry propagation
+  // reference: 
+  // https://docs.circom.io/circom-language/basic-operators/#examples-using-operators-from-the-circom-library
+  
   for (i = 0; i < m; i++){
     // Calculate the current output by adding the partial sum and carry
     var currentSum = psum[i] + carry[i];
@@ -72,13 +75,10 @@ template ChunkedAdd(m, n, base){
 
     // Calculate the next carry by dividing the sum by the base (e.g., binary)
     nextCarries[i] <-- currentSum \ power;
-    currentSum === nextCarries[i] * power;
     carry[i + 1] <==  nextCarries[i];
     
     currentSum === carry[i + 1] * power + out[i];
   }
-  
-
 
 
   signal remainders[numOutputs];
