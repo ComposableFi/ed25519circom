@@ -64,10 +64,7 @@ template PointCompress(){
         out[i+170] <== bits_y[2].out[i];
     }
 
-    // Calculate and assert the last bit of the compressed point
-    signal lastBit;
-    lastBit <-- mod_x.out[0] & 1;
-    out[255] <== lastBit;
+    out[255] <-- mod_x.out[0] & 1;
     out[255] * (out[255] - 1) === 0;
 
     // Note: The caller should ensure that the input coordinates are valid for the curve
