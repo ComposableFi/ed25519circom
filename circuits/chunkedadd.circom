@@ -143,6 +143,7 @@ template ChunkedAdderIrregular(m, n, base){
 
     signal remainders[m + 1];
     signal quotients[m + 1];
+    signal divideBaseTemp[m + 1];
 
     component lt3[m + 1];
     component lt4[m + 1];
@@ -151,11 +152,16 @@ template ChunkedAdderIrregular(m, n, base){
     for (var i = 0; i < m; i++){
         var currentSum = psum[i] + carry[i];
 
-        remainders[i] <-- currentSum % power;
+        remainders[i] <-- currentSum % power; // modulo base, remainder
+        divideBaseTemp[i] <-- remainders[i] \ power; // divide by base, quotient
+        remainders[i] === divideBaseTemp[i] * power + remainders[i]; // ensure that the division is correct
+
         sum[i] <== remainders[i];
 
         quotients[i] <-- currentSum \ power;
         carry[i + 1] <== quotients[i];
+
+        currentSum === carry[i + 1] * power + sum[i];
 
         // Ensure that sum[i] and carry[i + 1] are both below 2^base
         lt3[i] = LessThanPower(base);
@@ -165,8 +171,6 @@ template ChunkedAdderIrregular(m, n, base){
         lt4[i] = LessThanPower(base);
         lt4[i].in <== carry[i + 1];
         lt4[i].out === 1;
-
-        currentSum === carry[i + 1] * power + sum[i];
     }
 
     // The last output is the final carry
