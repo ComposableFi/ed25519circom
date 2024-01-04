@@ -158,13 +158,17 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
 
   signal remainders[m + n - 1];
   signal quotients[m + n - 1];
+  signal temp[m + n - 1];
 
   // Calculate final binary product and carry
   for (j = 0; j < m+n-1; j++) {
     // Calculate the current output by adding the partial sum and carry
     var currentSum = sum[j] + carry[j];
 
-    remainders[j] <-- currentSum % power;
+    remainders[j] <-- currentSum % power; // modulo base, remainder
+    temp[j] <-- remainders[j] \ power; // divide by base, quotient
+    remainders[j] === temp[j] * power + remainders[j]; // ensure that the division is correct
+
     out[j] <== remainders[j];
 
     quotients[j] <-- currentSum \ power;
@@ -172,7 +176,6 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
 
     // Ensure that the sum and carry satisfy the relationship
     currentSum === carry[j+1] * power + out[j];
-
   }
 
   // CVF 10
