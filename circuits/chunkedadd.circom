@@ -52,24 +52,34 @@ template ChunkedAdd(m, n, base){
   }
   
   // Initialize the first carry as 0
+  
   carry[0] <== 0;
 
   signal divisions[m];
   signal nextCarries[m];
+  signal temp[m];
 
   // Perform the addition and carry propagation
   for (i = 0; i < m; i++){
     // Calculate the current output by adding the partial sum and carry
     var currentSum = psum[i] + carry[i];
-    divisions[i] <-- currentSum % power;
+    divisions[i] <-- currentSum % power; // modulo base, remainder
+    temp[i] <-- divisions[i] \ power; // divide by base, quotient
+    divisions[i] === temp[i] * power + divisions[i]; // ensure that the division is correct
+    
+    
     out[i] <== divisions[i];
 
     // Calculate the next carry by dividing the sum by the base (e.g., binary)
     nextCarries[i] <-- currentSum \ power;
+    currentSum === nextCarries[i] * power;
     carry[i + 1] <==  nextCarries[i];
     
     currentSum === carry[i + 1] * power + out[i];
   }
+  
+
+
 
   signal remainders[numOutputs];
   signal quotients[numOutputs];
