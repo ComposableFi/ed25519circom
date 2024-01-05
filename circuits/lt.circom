@@ -17,32 +17,14 @@ include "../node_modules/circomlib/circuits/comparators.circom";
 template LessThanPower(base) {
     signal input in;
     signal output out;
-
     signal shiftedIn;
-    shiftedIn <-- in >> base; // Calculate in shifted by base bits
-
-    // constrain shiftedIn to in;
-    // slow down the circuit by adding a check
-    // but we have to somehow constrain shiftedIn to in
-    signal check_v;
-    component lessThan = LessThan(base+1);
-    check_v <== shiftedIn*2**base; 
-    // use circomlib LessThan to check that (in - check_v) < 2**base
-    lessThan.in[0] <== in - check_v;
-    lessThan.in[1] <== 2**base;    
-    lessThan.out === 1;
-
+    shiftedIn <-- in >> base;
+    var tmp = in;
+    tmp = in >> base;
+    assert(tmp == shiftedIn);
     component iszero = IsZero();
     iszero.in <== shiftedIn;
     iszero.out ==> out; // Check if the shifted value is 0
-
-    // signal intermediate;
-    // component lt = LessThan(252);
-    // lt.in[0] <== 0;
-    // lt.in[1] <== shiftedIn;
-    // lt.out ==> intermediate; 
-    // out <== 1 - intermediate; 
-
 }
 
 

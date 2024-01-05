@@ -64,7 +64,10 @@ template PointCompress(){
         out[i+170] <== bits_y[2].out[i];
     }
 
+    var tmp = mod_x.out[0] & 1;
     out[255] <-- mod_x.out[0] & 1;
+    // out[255] can not be arbitrary value
+    assert(tmp == out[255]);
     out[255] * (out[255] - 1) === 0;
 
     // Note: The caller should ensure that the input coordinates are valid for the curve
