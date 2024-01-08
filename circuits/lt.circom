@@ -14,6 +14,19 @@ include "../node_modules/circomlib/circuits/comparators.circom";
 //   out * (out - 1) === 0; 
 // }
 
+// template LessThanPower(base) {
+//     signal input in;
+//     signal output out;
+//     signal shiftedIn;
+//     shiftedIn <-- in >> base;
+//     var tmp = in;
+//     tmp = in >> base;
+//     assert(tmp == shiftedIn);
+//     component iszero = IsZero();
+//     iszero.in <== shiftedIn;
+//     iszero.out ==> out; // Check if the shifted value is 0
+// }
+
 template LessThanPower(base) {
     signal input in;
     signal output out;
@@ -21,12 +34,18 @@ template LessThanPower(base) {
     shiftedIn <-- in >> base;
     var tmp = in;
     tmp = in >> base;
-    assert(tmp == shiftedIn);
+    // component isEqual = IsEqual();
+    // isEqual.in[0] <-- tmp;
+    // isEqual.in[1] <-- shiftedIn;
+    // 1 === isEqual.out;
+    var tmp2 = tmp - shiftedIn;
+    component isZero2 = IsZero();
+    isZero2.in <-- tmp2;
+    isZero2.out === 1;
     component iszero = IsZero();
     iszero.in <== shiftedIn;
     iszero.out ==> out; // Check if the shifted value is 0
 }
-
 
 
 // Define a template for comparing two values and determining if the first is less than the second, bounded by a base value.
