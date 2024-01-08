@@ -3,7 +3,8 @@ pragma circom 2.0.0;
 include "modinv.circom";
 include "chunkedmul.circom";
 include "modulus.circom";
-include "../node_modules/circomlib/circuits/bitify.circom";
+// include "../node_modules/circomlib/circuits/bitify.circom";
+include "../node_modules/circomlib/circuits/comparators.circom";
 
 // Template for point compression with specific curve parameters
 // Caller should ensure that the input coordinates are valid for the curve
@@ -63,11 +64,13 @@ template PointCompress(){
         out[i+85] <== bits_y[1].out[i];
         out[i+170] <== bits_y[2].out[i];
     }
-
     var tmp = mod_x.out[0] & 1;
-    out[255] <-- mod_x.out[0] & 1;
+    out[255] <-- mod_x.out[0] & 1; 
     // out[255] can not be arbitrary value
-    assert(tmp == out[255]);
+    var tmp2 = tmp - out[255];
+    component isZero = IsZero();
+    isZero.in <-- tmp2;
+    isZero.out === 1;
     out[255] * (out[255] - 1) === 0;
 
     // Note: The caller should ensure that the input coordinates are valid for the curve
