@@ -74,10 +74,11 @@ template BatchVerify(n, m) {
 
 // 4 messages each contain 16 bits
 // n = 16, m = 4 in this example
-component main = {public [msg,S, PointA, PointR]} BatchVerify(16, 4);
+component main {public [msg, S, PointA, PointR]} = BatchVerify(16, 4);
+// component main {public [msg, S]} = Ed25519Verifier(16);
 
 // example for n = 128, m = 64
-// component main = {public [msg,S, PointA, PointR} BatchVerify(128, 64);
+// component main  {public [msg,S, PointA, PointR} = BatchVerify(128, 64);
 
 
 // pragma circom 2.0.0;
