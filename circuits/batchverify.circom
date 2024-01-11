@@ -6,13 +6,20 @@ include "../node_modules/circomlib/circuits/sha256/sha256.circom";
 include "../node_modules/circomlib/circuits/bitify.circom";
 
 template BatchVerify(n, m) {
-  // m messages each contain n bytes
+  // m messages each contain n bits
   signal input msg[m][n];
 
-  // Input signals for public keys and verification-related data
+  // m signatures, each contain
+  // first 255 bits of the last 256 bits of the signature (LSB to MSB)
   signal input S[m][255];
 
+  // m PointA, 
+  // each is a point representing the public key on the elliptic curve
+  // encoded in base 2^85
   signal input PointA[m][4][3];
+  // m PointR, 
+  // each is the point representing the R8 value on the elliptic curve
+  // encoded in base 2^85
   signal input PointR[m][4][3];
 
   signal output verified;
@@ -65,180 +72,99 @@ template BatchVerify(n, m) {
   verified <== verifiedNum.out;
 }
 
-// 4 messages each contain 16 bytes
-component main = BatchVerify(16, 4);
+// 4 messages each contain 16 bits
+// n = 16, m = 4 in this example
+component main = {public [msg[4][16],S[4][255], PointA[4][4][3], PointR[4][4][3]]} BatchVerify(16, 4);
+
+// example for n = 128, m = 64
+// component main = {public [msg[64][128],S[64][255], PointA[64][4][3], PointR[64][4][3]]} BatchVerify(128, 64);
 
 
+// pragma circom 2.0.0;
+
+// include "./verify.circom";
+// include "../node_modules/circomlib/circuits/gates.circom";
+// include "../node_modules/circomlib/circuits/sha256/sha256.circom";
+// // include "../node_modules/circomlib/circuits/sha256/shift.circom";
+// include "../node_modules/circomlib/circuits/bitify.circom";
+
+// template BatchVerify(m, n) {
+//   // m messages each contain n bits
+//   signal input msg[m][n];
+//   // m public keys, each contain 256 bits
+//   signal input A[m][256];
+//   // m R8, each contain 256 bits
+//   // each R8 is the first 256 bits of the signature (LSB to MSB)
+//   signal input R8[m][256];
+//   // m S, each contain 255 bits
+//   // each S is the first 255 bits of the last 256 bits of the signature (LSB to MSB)  
+//   signal input S[m][255];
+//   // m PointA, each is the point representing the public key on the elliptic curve 
+//   // encoded in base 2^85
+//   signal input PointA[m][4][3];
+//   // m PointR, each is the point representing the R8 value on the elliptic curve 
+//   // encoded in base 2^85
+//   signal input PointR[m][4][3];
+
+//   signal output hash[2];
+//   signal output verified;
+
+//   var i;
+//   var j;
+//   var k;
+
+//   component verifiers[m];
+//   component sha256 = Sha256(256 * m);
+//   for (i=0; i<m; i++) {
+//     verifiers[i] = Ed25519Verifier(n);
+//   }
+
+//   for (i=0; i<m; i++) {
+//     for (j=0; j<n; j++) {
+//       verifiers[i].msg[j] <== msg[i][j];
+//     }
+//     for (j=0; j<255; j++) {
+//       verifiers[i].A[j] <== A[i][j];
+//       verifiers[i].R8[j] <== R8[i][j];
+//       verifiers[i].S[j] <== S[i][j];
+//     }
+//     verifiers[i].A[255] <== A[i][255];
+//     verifiers[i].R8[255] <== R8[i][255];
+
+//     for (j=0; j<4; j++) {
+//       for (k=0; k<3; k++) {
+//         verifiers[i].PointA[j][k] <== PointA[i][j][k];
+//         verifiers[i].PointR[j][k] <== PointR[i][j][k];
+//       }
+//     }
+
+//     for (j=0; j<256; j+=8) {
+//       for(k=0; k<8; k++) {
+//         sha256.in[i * 256 + j + k] <== A[i][j + (7 - k)];
+//       }
+//     }
+//   }
+
+//   component hashNum1 = Bits2Num(128);
+//   component hashNum2 = Bits2Num(128);
+//   for(i=0; i<128; i+=8) {
+//     for(j=0; j<8; j++) {
+//       hashNum1.in[i + j] <== sha256.out[i + (7-j)];
+//       hashNum2.in[i + j] <== sha256.out[i + (7-j) + 128];
+//     }
+//   }
+
+//   component verifiedNum = Bits2Num(m);
+//   for (i=0; i<m; i++) {
+//     verifiedNum.in[i] <== verifiers[i].out;
+//   }
+
+//   hash[0] <== hashNum1.out;
+//   hash[1] <== hashNum2.out;
+//   verified <== verifiedNum.out;
+// }
+// // 4 msg each contain 16 bits
+// // with R8[4][255]
+// component main = {public [msg[4][16], A[4][256], R8[4][256], S[4][255], PointA[4][4][3], PointR[4][4][3]]} BatchVerify(16, 4);
 
 
-/* this code works
- * needs to re-org input.json data to match the format
- * this is the version that assumes each message has a different length
- * m messages each contain n1, n2, n3, n4 bytes respectively
- * where n1, n2, n3, n4 are constants
- 
- 
-pragma circom 2.0.0;
-
-include "./verify.circom";
-include "../node_modules/circomlib/circuits/gates.circom";
-include "../node_modules/circomlib/circuits/sha256/sha256.circom";
-include "../node_modules/circomlib/circuits/bitify.circom";
-
-
-// max_length is the maximum length of a message
-
-template BatchVerify(m, n1, n2, n3, n4) {
-  // array of m messages, each of variable length
-  // assuming 128 is the maximum length of a message
-  signal input msg[m][128]; 
-  // array of length of each message corresponding to msg[m]
-  signal input msgLength[m];
-
-  // Input signals for public keys and verification-related data
-  signal input S[m][255];
-  signal input PointA[m][4][3];
-  signal input PointR[m][4][3];
-
-  var intermediate[4] = [n1, n2, n3, n4];
-
-  signal output verified;
- 
-
-  var i;
-  var j;
-  var k;
-
-  // Ensure that the msg input contains valid binary data (bytes) of variable lengths
-  for (i = 0; i < m; i++) {
-    for (j = 0; j < intermediate[i]; j++) {
-      assert(msg[i][j] >= 0 && msg[i][j] <= 255);
-    }
-  }
-
-  // Components for individual verifiers
-  component verifiers[m];
-
-
-  for (i = 0; i < m; i++) {
-    // Re-assemble each message of variable length and feed it to the verifier
-    verifiers[i] = Ed25519Verifier(intermediate[i]);
-
-    for (j = 0; j < intermediate[i]; j++) {
-      verifiers[i].msg[j] <== msg[i][j];
-    }
-
-    for (j = 0; j < 255; j++) {
-      // Ensure that the S input is boolean
-      assert(S[i][j] == 0 || S[i][j] == 1);
-      verifiers[i].S[j] <== S[i][j];
-    }
-    for (j = 0; j < 4; j++) {
-      for (k = 0; k < 3; k++) {
-        // Ensure that PointA and PointR are valid curve points
-        // Check that the coordinates are non-negative
-        assert(PointA[i][j][k] >= 0);
-        assert(PointR[i][j][k] >= 0);
-
-        verifiers[i].PointA[j][k] <== PointA[i][j][k];
-        verifiers[i].PointR[j][k] <== PointR[i][j][k];
-      }
-    }
-  }
-
-  component verifiedNum = Bits2Num(m);
-  for (i = 0; i < m; i++) {
-    verifiedNum.in[i] <== verifiers[i].out;
-  }
-
-  verified <== verifiedNum.out;
-}
-
-// Pass the number of messages 'm' to the BatchVerify template
-component main = BatchVerify(4,16,32,64,128); // Change the value to match the number of messages you want to verify
-
-*/
-
-
-/* this attempt didn't work
- * need to figute out how to get the length of each message
- * from the msgLength[m]
-
-pragma circom 2.0.0;
-
-include "./verify.circom";
-include "../node_modules/circomlib/circuits/gates.circom";
-include "../node_modules/circomlib/circuits/sha256/sha256.circom";
-include "../node_modules/circomlib/circuits/bitify.circom";
-
-  
-template BatchVerify(m) {
-  // array of m messages, each of variable length
-  // assuming 128 is the maximum length of a message
-  signal input msg[m][128]; 
-  // array of length of each message corresponding to msg[m]
-  signal input msgLength[m];
-
-  // Input signals for public keys and verification-related data
-  signal input S[m][255];
-  signal input PointA[m][4][3];
-  signal input PointR[m][4][3];
-
-
-  signal output verified;
- 
-
-  var i;
-  var j;
-  var k;
-
-
-  // Ensure that the msg input contains valid binary data (bytes) of variable lengths
-  for (i = 0; i < m; i++) {
-    for (j = 0; j < msgLength[i]; j++) {
-      assert(msg[i][j] >= 0 && msg[i][j] <= 255);
-    }
-  }
-
-  // Components for individual verifiers
-  component verifiers[m];
-
-
-  for (i = 0; i < m; i++) {
-    // Re-assemble each message of variable length and feed it to the verifier
-    verifiers[i] = Ed25519Verifier(msgLength[i]);
-
-    for (j = 0; j < msgLength[i]; j++) {
-      verifiers[i].msg[j] <== msg[i][j];
-    }
-
-    for (j = 0; j < 255; j++) {
-      // Ensure that the S input is boolean
-      assert(S[i][j] == 0 || S[i][j] == 1);
-      verifiers[i].S[j] <== S[i][j];
-    }
-    for (j = 0; j < 4; j++) {
-      for (k = 0; k < 3; k++) {
-        // Ensure that PointA and PointR are valid curve points
-        // Check that the coordinates are non-negative
-        assert(PointA[i][j][k] >= 0);
-        assert(PointR[i][j][k] >= 0);
-
-        verifiers[i].PointA[j][k] <== PointA[i][j][k];
-        verifiers[i].PointR[j][k] <== PointR[i][j][k];
-      }
-    }
-  }
-
-  component verifiedNum = Bits2Num(m);
-  for (i = 0; i < m; i++) {
-    verifiedNum.in[i] <== verifiers[i].out;
-  }
-
-  verified <== verifiedNum.out;
-}
-
-// Pass the number of messages 'm' to the BatchVerify template
-component main = BatchVerify(4); // Change the value to match the number of messages you want to verify
-
-*/
