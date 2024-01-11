@@ -66,7 +66,7 @@ template BatchVerify(n, m) {
 }
 
 // 4 messages each contain 16 bytes
-component main = BatchVerify(16, 4);
+component main {public [msg, S, PointA, PointR]} = BatchVerify(16, 4);
 
 
 
