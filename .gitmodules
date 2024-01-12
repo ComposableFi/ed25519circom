@@ -1,0 +1,3 @@
+[submodule "forgeTest/lib/forge-std"]
+	path = forgeTest/lib/forge-std
+	url = https://github.com/foundry-rs/forge-std
