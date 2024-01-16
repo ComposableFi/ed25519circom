@@ -48,9 +48,9 @@ function long_sub(n, k, a, b) {
     assert(n * k <= 1000);
 
     // Initialize an array to store the difference
-    var diff[100];
+    var diff[k]; /// CVF 16
     // Initialize borrow as 0, representing no borrow initially
-    var borrow = 0; // Define borrow as an atomic variable
+    var borrow = 0; // Define borrow as an atomic variable - CVF 16
     for (var i = 0; i < k; i++) {
         if (i == 0) {
            if (a[i] >= b[i]) {
@@ -82,7 +82,7 @@ function long_scalar_mult(n, k, a, b) {
     assert(n * k <= 500);
 
     // Initialize an array to store the output
-    var out[100];
+    var out[k+1]; // CVF 17
 
     // Iterate over the registers in b
     for (var i = 0; i < k; i++) {
@@ -177,7 +177,7 @@ function short_div_norm(n, k, a, b) {
       qhat = (1 << n) - 1;
    }
 
-   var mult[100] = long_scalar_mult(n, k, qhat, b);
+   var mult[k+1] = long_scalar_mult(n, k, qhat, b); /// CVF 18
    if (long_gt(k + 1, mult, a) == 1) {
       mult = long_sub(n, k + 1, mult, b);
       if (long_gt(k + 1, mult, a) == 1) {
@@ -209,9 +209,9 @@ function short_div(n, k, a, b) {
    // These arrays have additional space for temporary storage
    // k + 2 registers are used for norm_a, and k + 1 registers are used for norm_b
    // k + 2 registers now
-   var norm_a[200] = long_scalar_mult(n, k + 1, scale, a);
+   var norm_a[k+2] = long_scalar_mult(n, k + 1, scale, a); /// CVF 19
    // k + 1 registers now
-   var norm_b[200] = long_scalar_mult(n, k, scale, b);
+   var norm_b[k+1] = long_scalar_mult(n, k, scale, b); /// CVF 20
    // Perform short division normalization and return the result
    var ret = short_div_norm(n, k, norm_a, norm_b);
    return ret;
@@ -232,7 +232,7 @@ function prod(n, k, a, b) {
 
     // Create an array to store intermediate product values
     // first compute the intermediate values. taken from BigMulShortLong
-    var prod_val[100]; // length is 2 * k - 1
+    var prod_val[2*k-1]; // length is 2 * k - 1 CVF 21
     // Calculate the intermediate product values
     for (var i = 0; i < 2 * k - 1; i++) {
         prod_val[i] = 0;
@@ -248,9 +248,9 @@ function prod(n, k, a, b) {
     }
     // Create arrays and variables for carrying and output
     // now do a bunch of carrying to make sure registers not overflowed. taken from LongToShortNoEndCarry2
-    var out[100]; // length is 2 * k
+    var out[2*k]; // length is 2 * k CVF 22
 
-    var split[100][3]; // first dimension has length 2 * k - 1
+    var split[2*k-1][3]; // first dimension has length 2 * k - 1 CVF 21
     // Calculate carry and output values to prevent overflow
     for (var i = 0; i < 2 * k - 1; i++) {
         split[i] = SplitThreeFn(prod_val[i], n, n, n);
@@ -300,7 +300,7 @@ function mod_exp(n, k, a, p, e) {
         }
     }
 
-    var out[100]; // length is k
+    var out[k]; // length is k CVF 23
     for (var i = 1; i < 100; i++) {
         out[i] = 0;
     }
@@ -310,18 +310,18 @@ function mod_exp(n, k, a, p, e) {
     for (var i = k * n - 1; i >= 0; i--) {
         // square, if bit is 1
         if (eBits[i] == 1) {
-            var temp[200]; // length 2 * k
+            var temp[2*k]; // length 2 * k CVF 24
             temp = prod(n, k, out, a);
-            var temp2[2][100];
+            var temp2[2][k]; /// CVF 23
             temp2 = long_div(n, k, temp, p);
             out = temp2[1];
         }
 
         // square, unless we're at the end
         if (i > 0) {
-            var temp[200]; // length 2 * k
+            var temp[2*k]; // length 2 * k CVF 24
             temp = prod(n, k, out, out);
-            var temp2[2][100];
+            var temp2[2][k]; /// CVF 23
             temp2 = long_div(n, k, temp, p);
             out = temp2[1];
         }
@@ -337,6 +337,7 @@ function mod_exp(n, k, a, p, e) {
 // p is a prime
 // if a == 0 mod p, returns 0
 // else computes inv = a^(p-2) mod p
+/// CVF 25
 function mod_inv(n, k, a, p) {
     assert(k * n <= 500);
     var isZero = 1;
@@ -346,14 +347,14 @@ function mod_inv(n, k, a, p) {
         }
     }
     if (isZero == 1) {
-        var ret[100];
+        var ret[k];
         for (var i = 0; i < k; i++) {
             ret[i] = 0;
         }
         return ret;
     }
 
-    var pCopy[100];
+    var pCopy[k];
     for (var i = 0; i < 100; i++) {
         if (i < k) {
             pCopy[i] = p[i];
@@ -362,15 +363,15 @@ function mod_inv(n, k, a, p) {
         }
     }
 
-    var two[100];
+    var two[k];
     for (var i = 0; i < 100; i++) {
         two[i] = 0;
     }
     two[0] = 2;
 
-    var pMinusTwo[100];
+    var pMinusTwo[k];
     pMinusTwo = long_sub(n, k, pCopy, two); // length k
-    var out[100];
+    var out[k];
     out = mod_exp(n, k, a, pCopy, pMinusTwo);
     return out;
 }
