@@ -55,6 +55,7 @@ template LessThanBounded(base) {
   // Output signal indicating if in[0] is less than in[1]
   signal output out;
 
+  /// CVF 13
   // Create components for less-than comparisons for each input value
   component lt1 = LessThanPower(base);
   lt1.in <== in[0];
@@ -69,6 +70,7 @@ template LessThanBounded(base) {
   lessThan.in[1] <== in[1];    
   lessThan.out ==> out;
 
+  // CVF 12
   // out <-- in[0] < in[1];
   // out * (out - 1) === 0;
 }
