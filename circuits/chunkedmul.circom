@@ -166,8 +166,8 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     var currentSum = sum[j] + carry[j];
 
     remainders[j] <-- currentSum % power; // modulo base, remainder
-    temp[j] <-- remainders[j] \ power; // divide by base, quotient
-    remainders[j] === temp[j] * power + remainders[j]; // ensure that the division is correct
+    temp[j] <-- currentSum \ power; // divide by base, quotient
+    currentSum === temp[j] * power + remainders[j]; // ensure that the division is correct
 
     out[j] <== remainders[j];
 
