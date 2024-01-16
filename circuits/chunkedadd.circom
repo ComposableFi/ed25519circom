@@ -101,8 +101,8 @@ template ChunkedAdd(m, n, base){
     // Connect each output bit to a LessThanPower component
     lt2[i] = LessThanPower(base);
     lt2[i].in <== out[i];
-    // Ensure that each output bit times its LessThanPower component's output is the same as the output itself
-    out[i] * lt2[i].out === out[i];
+    /// CVF 8
+    lt2[i].out === 1;
   }
 }
 
