@@ -67,20 +67,16 @@ template ChunkedAdd(m, n, base){
     // Calculate the current output by adding the partial sum and carry
     var currentSum = psum[i] + carry[i];
     divisions[i] <-- currentSum % power; // modulo base, remainder
-    temp[i] <-- divisions[i] \ power; // divide by base, quotient
-    divisions[i] === temp[i] * power + divisions[i]; // ensure that the division is correct
+    temp[i] <-- currentSum \ power; // divide by base, quotient
+    currentSum === temp[i] * power + divisions[i]; // ensure that the division is correct
     
-    
+    /// CVF 7  
     out[i] <== divisions[i];
-
-    // Calculate the next carry by dividing the sum by the base (e.g., binary)
-    nextCarries[i] <-- currentSum \ power;
-    carry[i + 1] <==  nextCarries[i];
-    
-    currentSum === carry[i + 1] * power + out[i];
+    carry[i + 1] <==  temp[i];
   }
 
   // Continue carry propagation for the remaining outputs
+  /// CVF 6
   for (i = m; i < numOutputs-1; i++) {
     // Calculate the current output by taking modulo base
     out[i] <== carry[i] % power;
@@ -96,13 +92,19 @@ template ChunkedAdd(m, n, base){
   out[numOutputs-1] <== carry[numOutputs-1];
 
   // Create an array of LessThanPower components for each output bit
-  component lt2[numOutputs];
+  component lt2[numOutputs][2];
   for(i = 0; i < numOutputs; i++) {
     // Connect each output bit to a LessThanPower component
-    lt2[i] = LessThanPower(base);
-    lt2[i].in <== out[i];
-    /// CVF 8
-    lt2[i].out === 1;
+    lt2[i][0] = LessThanPower(base);
+    lt2[i][0].in <== out[i];
+    /// CVF 8 
+    lt2[i][0].out === 1;
+
+    /// CVF 5
+
+    lt2[i][1] = LessThanPower(base);
+    lt2[i][1].in <== carry[i];
+    lt2[i][1].out === 1;
   }
 }
 
