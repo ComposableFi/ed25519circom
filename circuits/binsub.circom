@@ -4,7 +4,7 @@ include "binadd.circom";
 
 template BinSub(nBits) {
   // Ensure nBits is a non-negative integer
-  assert(nBits >= 0);
+  assert(nBits >= 0); // CVF-31
   // Define two input arrays of nBits each, The input value is 0 or 1
   signal input in[2][nBits];
    // Define an output array of nBits+1
@@ -13,10 +13,10 @@ template BinSub(nBits) {
   var i;
   component add1ToFlipped = BinAdd(nBits);
 
-  add1ToFlipped.in[0][0] <== 1 - in[1][0];
+  add1ToFlipped.in[0][0] <== 1 - in[1][0]; // CVF-32
   add1ToFlipped.in[1][0] <== 1;
   for (i=1; i<nBits; i++) {
-    add1ToFlipped.in[0][i] <== 1 - in[1][i];
+    add1ToFlipped.in[0][i] <== 1 - in[1][i]; // CVF-33
     add1ToFlipped.in[1][i] <== 0;
   }
 
