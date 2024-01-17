@@ -55,7 +55,7 @@ template ModSub(base) {
   // An output signal indicating whether a borrow occurred during the subtraction
   signal output borrow;
   // Component for performing a less-than comparison
-  component lt = LessThanPower(base);
+  component lt = LessThanPower(base); // CVF-36
   // Calculate the subtraction result and connect it to the lt component
   lt.in <== a - b;
   // Calculate the borrow by inverting the lt component's output
@@ -82,7 +82,7 @@ template ModSubThree(base) {
   signal output borrow;
 
   // Component for performing a less-than comparison
-  component it = LessThanPower(base);
+  component it = LessThanPower(base); // CVF-37 and CVF-38
 
   // Calculate the subtraction result and connect it to the lt component
   it.in <== a - b - c;
