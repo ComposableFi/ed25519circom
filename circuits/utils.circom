@@ -21,6 +21,7 @@ function SplitThreeFn(in, n, m, k) {
     return [part1, part2, part3];
 }
 
+// CVF-39
 // 1 if true, 0 if false
 function long_gt(k, a, b) {
     for (var i = k - 1; i >= 0; i--) {
@@ -44,6 +45,7 @@ function long_gt(k, a, b) {
 // a has k registers
 // b has k registers
 // a >= b
+// CVF-40
 function long_sub(n, k, a, b) {
     assert(n * k <= 1000);
 
@@ -79,6 +81,7 @@ function long_sub(n, k, a, b) {
 // k is the number of registers in b
 // a is a n-bit scalar
 // b has k registers
+// CVF-40
 function long_scalar_mult(n, k, a, b) {
     assert(n * k <= 500);
 
@@ -114,6 +117,7 @@ function long_scalar_mult(n, k, a, b) {
 // implements algorithm of https://people.eecs.berkeley.edu/~fateman/282/F%20Wright%20notes/week4.pdf  
 //   - implement long division of two multi-register integers
 // b[k-1] must be nonzero!
+// CVF-40
 function long_div(n, k, a, b) {
     assert(n * k <= 500);
     assert(k+1<=100); 
@@ -171,6 +175,7 @@ function long_div(n, k, a, b) {
 // b has k registers
 // assumes leading digit of b is at least 2 ** (n - 1)
 // 0 <= a < (2**n) * b
+// CVF-40
 function short_div_norm(n, k, a, b) {
    assert(n * k <= 500);
 
@@ -202,6 +207,7 @@ function short_div_norm(n, k, a, b) {
 // a has k + 1 registers
 // b has k registers
 // 0 <= a < (2**n) * b
+// CVF-40
 function short_div(n, k, a, b) {
     assert(n * k <= 500);
 
@@ -230,6 +236,7 @@ function short_div(n, k, a, b) {
 // a and b both have k registers
 // out[0] has length 2 * k
 // adapted from BigMulShortLong and LongToShortNoEndCarry2 witness computation
+// CVF-40
 function prod(n, k, a, b) {
     assert(n * k <= 500);
 
@@ -286,6 +293,7 @@ function prod(n, k, a, b) {
 // k * n <= 500
 // p is a prime
 // computes a^e mod p
+// CVF-40
 function mod_exp(n, k, a, p, e) {
     assert(k * n <= 500);
     assert(k >= 1);
@@ -341,7 +349,7 @@ function mod_exp(n, k, a, p, e) {
 // p is a prime
 // if a == 0 mod p, returns 0
 // else computes inv = a^(p-2) mod p
-
+// CVF-44
 function mod_inv(n, k, a, p) {
     assert(k * n <= 500);
     assert(k<=100); /// CVF 25
