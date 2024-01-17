@@ -46,7 +46,8 @@ template Ed25519Verifier(n) {
   for (i=0; i<4; i++) {
     for (j=0; j<3; j++) {
       // Ensure that PointA and PointR are valid curve points
-      // Check that the coordinates are non-negative
+      // Check that the coordinates are non-negative 
+      // CVF 68
       assert(PointA[i][j] >= 0);
       assert(PointR[i][j] >= 0);
 
