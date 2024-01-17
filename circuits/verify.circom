@@ -78,7 +78,7 @@ template Ed25519Verifier(n) {
   // point multiplication s, G
   component pMul1 = ScalarMul();
   for(i=0; i<255; i++) {
-    // Ensure that the S input is boolean
+    // Ensure that the S input is boolean CVF 67
     assert(S[i] == 0 || S[i] == 1);
     pMul1.s[i] <== S[i];
   }
