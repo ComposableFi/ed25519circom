@@ -47,6 +47,7 @@ template BatchVerify(n, m) {
       }
       for (j=0; j<255; j++) {
         // Ensure that the S input is boolean
+        // CVF 72
         assert(S[i][j] == 0 || S[i][j] == 1);
         verifiers[i].S[j] <== S[i][j];
       }
@@ -55,6 +56,7 @@ template BatchVerify(n, m) {
         for (k=0; k<3; k++) {
           // Ensure that PointA and PointR are valid curve points
           // Check that the coordinates are non-negative
+          // CVF 73
           assert(PointA[i][j][k] >= 0);
           assert(PointR[i][j][k] >= 0);
 
