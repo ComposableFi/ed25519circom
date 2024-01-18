@@ -236,58 +236,11 @@ describe("Batch Verification test", () => {
           }
         }
       }
-      // const pointA = [
-      //   43933056957747458452560886832567536073542840507013052263144963060608791330050n,
-      //   16962727616734173323702303146057009569815335830970791807500022961899349823996n,
-      //   1n,
-      //   47597536765056690778342994103149503974598380825968728087754575050160026478564n,
-      // ];
-      // const pointR = [
-      //   26073464383897998325899031212762184271676052677226679463708862316754828477519n,
-      //   20246927599389923510374971105736264637524117420538179767629249587300902801762n,
-      //   1n,
-      //   7867784340861643381702890578607277776011430152424699121581244161773093676488n,
-      // ];
-      // const msg = 33455n;
-      // // const R8 = 78142972218048021222160463610080218564159109753358461787358041591257467621730n;
-      // const S =
-      //   4869643893319708471955165214975585939793846505679808910535986866633137979160n;
 
-      // console.log("msg:", msg)
-      // const bufMsg = utils.bigIntToLEBuffer(msg);
-      // console.log("bufMsg:", bufMsg)
-      // const bitsMsg = utils.buffer2bits(bufMsg);
-      // console.log("bitsMsg:", bitsMsg)
-
-      // const bufS = utils.bigIntToLEBuffer(S);
-      // console.log("bufS:", bufS)
-
-      // const bitsS = utils.pad(utils.buffer2bits(bufS), 255).slice(0, 255);
-      // console.log("bitsS:", bitsS)
-
-      // const chunkA = [];
-      // const chunkR = [];
-
-      // for (let i = 0; i < 4; i++) {
-      //   chunkA.push(utils.chunkBigInt(pointA[i], BigInt(2 ** 85)));
-      //   chunkR.push(utils.chunkBigInt(pointR[i], BigInt(2 ** 85)));
-      // }
-
-      // for (let i = 0; i < 4; i++) {
-      //   utils.pad(chunkA[i], 3);
-      //   utils.pad(chunkR[i], 3);
-      // }
-
-      // console.log("chunkA:", chunkA)
-      // console.log("chunkR:", chunkR)
-
-      // const bufMsg = utils.bigIntToLEBuffer(data);
-      // const bitsMsg1 = utils.buffer2bits(data);
-
-      // console.log("bufMsg:", bufMsg)
-      // console.log("bitsMsg:", bitsMsg1)
+      let shaHash = utils.getInputHash(bitsMsg, bitsS, PointA, PointR);
 
       let inputJson = {
+        sha256In: shaHash,
         msg: bitsMsg,
         S: bitsS,
         PointA: PointA,

@@ -6,6 +6,7 @@ include "../node_modules/circomlib/circuits/sha256/sha256.circom";
 include "../node_modules/circomlib/circuits/bitify.circom";
 
 template BatchVerify(n, m) {
+  signal input sha256In[256];
   // m messages each contain n bits
   signal input msg[m][n];
 
@@ -33,6 +34,67 @@ template BatchVerify(n, m) {
     for (j = 0; j < n; j++) {
       assert(msg[i][j] >= 0 && msg[i][j] <= 255);
     }
+  }
+
+  // verify sha256 of the message
+  // msg -> 16 bits
+  // S -> 255 bits
+  // PointA -> 88 bits * 12
+  // PointR -> 88 bits * 12
+  component sha256 = Sha256(m * 2383);
+  var count = 0;
+  for (i=0; i<m; i++) {
+    for (j=0; j<n; j++) {
+      // msg
+      sha256.in[count] <== msg[i][j];
+      count += 1;
+    }
+  }
+  for (i=0; i<m; i++) {
+    for (j=0; j<255; j++) {
+      // S
+      sha256.in[count] <== S[i][j];
+      count += 1;
+    }
+  }
+
+  var x;
+  // PointA
+  component num2bits88A[m * 4 * 3];
+  var num2bitsCount = 0;
+  for (i=0; i<m; i++) {
+    for (j=0; j<4; j++) {
+      for (k=0; k<3; k++) {
+        num2bits88A[num2bitsCount] = Num2Bits(88);
+        num2bits88A[num2bitsCount].in <== PointR[i][j][k];
+        for (x=0; x<88; x++) {
+          sha256.in[count] <== num2bits88A[num2bitsCount].out[x];
+          count += 1;
+        }
+        num2bitsCount += 1;
+      }
+    }
+  }
+
+  // PointR
+  component num2bits88R[m * 4 * 3];
+  num2bitsCount= 0;
+  for (i=0; i<m; i++) {
+    for (j=0; j<4; j++) {
+      for (k=0; k<3; k++) {
+        num2bits88R[num2bitsCount] = Num2Bits(88);
+        num2bits88R[num2bitsCount].in <== PointR[i][j][k];
+        for (x=0; x<88; x++) {
+          sha256.in[count] <== num2bits88R[num2bitsCount].out[x];
+          count += 1;
+        }
+        num2bitsCount +=1;
+      }
+    }
+  }
+
+  for (i=0; i<256; i++) {
+    sha256In[i] === sha256.out[i];
   }
 
   // Components for individual verifiers
@@ -74,8 +136,9 @@ template BatchVerify(n, m) {
 
 // 4 messages each contain 16 bits
 // n = 16, m = 4 in this example
-component main {public [msg, S, PointA, PointR]} = BatchVerify(16, 4);
+// component main {public [msg, S, PointA, PointR]} = BatchVerify(16, 4);
 // component main {public [msg, S]} = Ed25519Verifier(16);
+component main {public [sha256In]} = BatchVerify(16, 2);
 
 // example for n = 128, m = 64
 // component main  {public [msg,S, PointA, PointR} = BatchVerify(128, 64);
