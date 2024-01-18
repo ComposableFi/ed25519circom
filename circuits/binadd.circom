@@ -101,8 +101,25 @@ template fulladder() {
     signal xor;
     signal carryOutVal;
 
-    xor <-- bit1 + bit2 + carry - 2 * (bit1 * bit2 + bit1 * carry + bit2 * carry) + 4 * bit1 * bit2 * carry;
-    carryOutVal <-- bit1 * bit2 + bit1 * carry + bit2 * carry - 2 * bit1 * bit2 * carry;
+    // xor <-- bit1 + bit2 + carry - 2 * (bit1 * bit2 + bit1 * carry + bit2 * carry) + 4 * bit1 * bit2 * carry;
+    // carryOutVal <-- bit1 * bit2 + bit1 * carry + bit2 * carry - 2 * bit1 * bit2 * carry;
+
+    // bit2 + carry
+    signal bit2Carray;
+    // bit2 * carry
+    signal bit2MulCarry;
+    // bit1 * bit2
+    signal bit1MulBit2;
+    // bit1 * bit2 * carry
+    signal bit1MulBit2MulCarry;
+
+    bit2Carray <== bit2 + carry;
+    bit2MulCarry <== bit2 * carry;
+    bit1MulBit2 <== bit1 * bit2;
+    bit1MulBit2MulCarry <== bit1MulBit2 * carry;
+
+    xor <== bit1 + bit2Carray - 2 * (bit1 * bit2Carray + bit2MulCarry) + 4 * bit1MulBit2MulCarry;
+    carryOutVal <== bit1 * bit2Carray + bit2MulCarry - 2 * bit1MulBit2MulCarry;
 
     // Calculate val using XOR operation
     val <== xor;
