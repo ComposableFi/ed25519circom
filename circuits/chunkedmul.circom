@@ -164,7 +164,7 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
   for (j = 0; j < m+n-1; j++) {
     // Calculate the current output by adding the partial sum and carry
     var currentSum = sum[j] + carry[j];
-
+    // CVF 9
     remainders[j] <-- currentSum % power; // modulo base, remainder
     temp[j] <-- currentSum \ power; // divide by base, quotient
     currentSum === temp[j] * power + remainders[j]; // ensure that the division is correct

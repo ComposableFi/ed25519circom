@@ -4,6 +4,7 @@ include "../node_modules/circomlib/circuits/bitify.circom";
 // include "../node_modules/circomlib/circuits/binsum.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
 
+// CVF 11
 // Define a template called "LessThanPower" that checks if a binary number is less than 2^base
 // template LessThanPower(base) {
 //   // Input signal representing the binary number to be checked
