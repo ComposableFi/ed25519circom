@@ -458,16 +458,16 @@ function getInputHash(bitsMsg, bitsS, PointA, PointR) {
 
 function sha256ToBits(input) {
   let hash = crypto.createHash("sha256").update(input).digest("hex");
-  // console.log(`hash: ${hash}`);
+  console.log(`hash: ${hash}`);
 
   const binaryString = hexToBinary(hash);
-  // console.log(`sha256ToBits: ${binaryString}`);
+  console.log(`sha256ToBits: ${binaryString}`);
 
   const bitsArary = [];
   for (let i = 0; i < binaryString.length; i++) {
     bitsArary.push(binaryString[i]);
   }
-  // console.log(`bitsArary: ${bitsArary}`);
+  console.log(`bitsArary: ${bitsArary}`);
 
   return bitsArary;
 }
