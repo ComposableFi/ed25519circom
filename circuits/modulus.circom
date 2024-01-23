@@ -7,7 +7,6 @@ include "../node_modules/circomlib/circuits/mux1.circom";
 include "chunkedadd.circom";
 include "chunkedsub.circom";
 include "lt.circom";
-include "utils.circom";
 
 /*
                     ┌────────────┐

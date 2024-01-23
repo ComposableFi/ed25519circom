@@ -21,7 +21,7 @@ template BigModInv() {
 
   // Calculate the modular inverse of 'in' modulo 'p' using a custom function 'mod_inv'
   // The result is stored in the 'inv' array
-  var inv[100] = mod_inv(85, 3, in, p);
+  var inv[100] = mod_inv(in, p);
 
   // Copy the calculated modular inverse to the 'out' signal
   for (var i = 0; i < 3; i++) {
