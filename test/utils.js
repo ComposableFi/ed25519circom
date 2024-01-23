@@ -456,8 +456,13 @@ function getInputHash(bitsMsg, bitsS, PointA, PointR) {
   return sha256ToBits(s);
 }
 
+// 00000001
+// => 01
+// input: a1
 function sha256ToBits(input) {
-  let hash = crypto.createHash("sha256").update(input).digest("hex");
+  // inputHex = input.toHex();
+  // let hash = crypto.createHash("sha256").update(inputHex, "hex").digest("hex");
+  let hash = crypto.createHash("sha256").update(input, "hex").digest("hex");
   console.log(`hash: ${hash}`);
 
   const binaryString = hexToBinary(hash);

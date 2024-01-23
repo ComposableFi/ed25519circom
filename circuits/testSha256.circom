@@ -11,8 +11,16 @@ template TestSha256() {
   var j;
 
   // 1. by sha256.circom
-  component sha256_1 = Sha256(1);
-  sha256_1.in[0] <== 1;
+  component sha256_1 = Sha256(8);
+  sha256_1.in[0] <== 0;
+  sha256_1.in[1] <== 0;
+  sha256_1.in[2] <== 0;
+  sha256_1.in[3] <== 0;
+  sha256_1.in[4] <== 0;
+  sha256_1.in[5] <== 0;
+  sha256_1.in[6] <== 0;
+  sha256_1.in[7] <== 1;
+
 
   // var i;
 
@@ -23,13 +31,24 @@ template TestSha256() {
 
   // 2. by sha256_hash_bits.circom
   log("\nlog in circom by sha256_hash_bits.circom:");
-  component sha256_2 = Sha256_hash_bits(1);
-  sha256_2.inp_bits[0] <== 1;
+  component sha256_2 = Sha256_hash_bits_digest(8);
+  sha256_2.inp_bits[0] <== 0;
+  sha256_2.inp_bits[1] <== 0;
+  sha256_2.inp_bits[2] <== 0;
+  sha256_2.inp_bits[3] <== 0;
+  sha256_2.inp_bits[4] <== 0;
+  sha256_2.inp_bits[5] <== 0;
+  sha256_2.inp_bits[6] <== 0;
+  sha256_2.inp_bits[7] <== 1;
 
-  for (i=0; i<8; i++) {
-    for (j=0; j<32; j++) {
-      log(sha256_2.hash_dwords[i][j]);
-    }
+  // for (i=0; i<8; i++) {
+  //   for (j=0; j<32; j++) {
+  //     log(sha256_2.hash_dwords[i][j]);
+  //   }
+  // }
+
+  for (i=0; i<32; i++) {
+    log(sha256_2.hash_bytes[i]);
   }
 
   // sha256In === sha256.out;
