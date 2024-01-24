@@ -11,7 +11,8 @@ describe("Test sha256", () => {
       );
 
       let inputJson = {
-        sha256In: utils.sha256ToBits("00000001"), // convert to '01'
+        sha256In: utils.sha256ToBits("01").bitsArray, // convert to '01'
+        msg: utils.binaryStringToArray(utils.hexToBinary("01")), // msg -> [0,0,0,0,0,0,0,1]
       };
 
       const witness = await cir.calculateWitness(inputJson, true);

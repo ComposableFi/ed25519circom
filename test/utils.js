@@ -366,7 +366,7 @@ function get_static_input_data() {
   };
 }
 
-function getInputHash(bitsMsg, bitsS, PointA, PointR) {
+function getBinaryString(bitsMsg, bitsS, PointA, PointR) {
   // console.log("msgs:", msgs)
   // console.log("sigs:", sigs)
   // console.log("public_keys:", public_keys)
@@ -375,7 +375,6 @@ function getInputHash(bitsMsg, bitsS, PointA, PointR) {
 
   let s = "";
   for (i = 0; i < bitsMsg.length; i++) {
-    // console.log("bitsMsg i:", bitsMsg[i])
     // console.log('bitsMsg[i]:', bitsMsg[i], 'bitsMsg[i] len:', bitsMsg[i].length)
     for (j = 0; j < bitsMsg[i].length; j++) {
       // console.log("bitsMsg j:", bitsMsg[i][j])
@@ -384,15 +383,16 @@ function getInputHash(bitsMsg, bitsS, PointA, PointR) {
   }
 
   for (i = 0; i < bitsS.length; i++) {
-    // console.log("bitsS i:", bitsS[i])
     // console.log('bitsS[i]:', bitsS[i], 'bitsS[i] len:', bitsS[i].length)
-
+    // add addition bit
+    s += "0";
     for (j = 0; j < bitsS[i].length; j++) {
       // console.log("bitsS j:", bitsS[i][j])
       s += bitsS[i][j].toString();
     }
   }
 
+  /**
   // method 1
   let totalLen = 88;
 
@@ -449,11 +449,36 @@ function getInputHash(bitsMsg, bitsS, PointA, PointR) {
       }
     }
   }
+   */
 
   // console.log("s3:", s);
   // console.log("s3 sha256:", sha256(s))
   // return sha256(s, { asBytes: true });
-  return sha256ToBits(s);
+  return s;
+}
+
+// todo for test, test bitsMsg, bitsS only
+function getBinaryString2(bitsMsg, bitsS, PointA, PointR) {
+  let s = "";
+  for (i = 0; i < bitsMsg.length; i++) {
+    // console.log('bitsMsg[i]:', bitsMsg[i], 'bitsMsg[i] len:', bitsMsg[i].length)
+    for (j = 0; j < bitsMsg[i].length; j++) {
+      // console.log("bitsMsg j:", bitsMsg[i][j])
+      s += bitsMsg[i][j].toString();
+    }
+  }
+
+  for (i = 0; i < bitsS.length; i++) {
+    // console.log('bitsS[i]:', bitsS[i], 'bitsS[i] len:', bitsS[i].length)
+    // add addition bit
+    s += "0";
+    for (j = 0; j < bitsS[i].length; j++) {
+      // console.log("bitsS j:", bitsS[i][j])
+      s += bitsS[i][j].toString();
+    }
+  }
+  // console.log("getBinaryString2 s3:", s);
+  return s;
 }
 
 // 00000001
@@ -468,12 +493,17 @@ function sha256ToBits(input) {
   const binaryString = hexToBinary(hash);
   console.log(`sha256ToBits: ${binaryString}`);
 
+  const bitsArray = binaryStringToArray(binaryString);
+  // console.log(`bitsArray: ${bitsArray}`);
+
+  return { binaryString: input, bitsArray: bitsArray };
+}
+
+function binaryStringToArray(binaryString) {
   const bitsArary = [];
   for (let i = 0; i < binaryString.length; i++) {
     bitsArary.push(binaryString[i]);
   }
-  console.log(`bitsArary: ${bitsArary}`);
-
   return bitsArary;
 }
 
@@ -482,6 +512,10 @@ function hexToBinary(hexString) {
     .split("")
     .map((hex) => parseInt(hex, 16).toString(2).padStart(4, "0"))
     .join("");
+}
+
+function binaryToHex(binaryString) {
+  return parseInt(binaryString, 2).toString(16);
 }
 
 module.exports = {
@@ -503,6 +537,10 @@ module.exports = {
   get_input_data,
   get_static_input_data,
   get_input,
-  getInputHash,
+  getBinaryString,
   sha256ToBits,
+  binaryToHex,
+  hexToBinary,
+  binaryStringToArray,
+  getBinaryString2,
 };

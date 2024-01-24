@@ -38,10 +38,11 @@ template BatchVerify(n, m) {
 
   // verify sha256 of the message
   // msg -> 16 bits
-  // S -> 255 bits
+  // S -> 255 bits + extra 1 bit
   // PointA -> 88 bits * 12
   // PointR -> 88 bits * 12
-  component sha256 = Sha256(m * 2383);
+  // component sha256 = Sha256(m * 2384);
+  component sha256 = Sha256(m * 272);
   var count = 0;
   for (i=0; i<m; i++) {
     for (j=0; j<n; j++) {
@@ -51,6 +52,9 @@ template BatchVerify(n, m) {
     }
   }
   for (i=0; i<m; i++) {
+    // add addition bit
+    sha256.in[count] <== 0;
+    count += 1;
     for (j=0; j<255; j++) {
       // S
       sha256.in[count] <== S[i][j];
@@ -58,6 +62,7 @@ template BatchVerify(n, m) {
     }
   }
 
+ /**
   var x;
   // PointA
   component num2bits88A[m * 4 * 3];
@@ -92,6 +97,12 @@ template BatchVerify(n, m) {
       }
     }
   }
+  */
+
+  log("\nlog in circom by sha256.circom:");
+   for (i=0; i<256; i++) {
+    log(sha256.out[i]);
+   }
 
   for (i=0; i<256; i++) {
     sha256In[i] === sha256.out[i];
@@ -138,7 +149,7 @@ template BatchVerify(n, m) {
 // n = 16, m = 4 in this example
 // component main {public [msg, S, PointA, PointR]} = BatchVerify(16, 4);
 // component main {public [msg, S]} = Ed25519Verifier(16);
-component main {public [sha256In]} = BatchVerify(16, 2);
+// component main {public [sha256In]} = BatchVerify(16, 4);
 
 // example for n = 128, m = 64
 // component main  {public [msg,S, PointA, PointR} = BatchVerify(128, 64);
