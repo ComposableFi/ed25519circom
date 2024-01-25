@@ -11,11 +11,18 @@ template TestSha256Msg(n, m) {
   // first 255 bits of the last 256 bits of the signature (LSB to MSB)
   signal input S[m][255];
 
-   var i;
+  // m PointA, 
+  // each is a point representing the public key on the elliptic curve
+  // encoded in base 2^85
+  signal input PointA[m][4][3];
+
+  var i;
   var j;
+  var k;
 
   // 1. by sha256.circom
-  component sha256 = Sha256(m * 272);
+  // component sha256 = Sha256(m * 272);
+  component sha256 = Sha256(m * 1328);
   var count = 0;
   for (i=0; i<m; i++) {
     for (j=0; j<n; j++) {
@@ -36,14 +43,34 @@ template TestSha256Msg(n, m) {
     }
   }
 
-  log("\nlog in circom by sha256.circom:");
-   for (i=0; i<256; i++) {
-    log(sha256.out[i]);
-   }
+  var x;
 
-  for (i=0; i<256; i++) {
-    sha256In[i] === sha256.out[i];
+  // PointA
+  component num2bits88A[m * 4 * 3];
+  var num2bitsCount = 0;
+  for (i=0; i<m; i++) {
+    for (j=0; j<4; j++) {
+      for (k=0; k<3; k++) {
+        num2bits88A[num2bitsCount] = Num2Bits(88);
+        num2bits88A[num2bitsCount].in <== PointA[i][j][k];
+        for (x=87; x>=0; x--) {
+          sha256.in[count] <== num2bits88A[num2bitsCount].out[x];
+          count += 1;
+        }
+        num2bitsCount += 1;
+      }
+    }
   }
+
+    // test Num2Bits
+    // component num2bits88_2 = Num2Bits(8);
+    // log("1 in bits:");
+    // num2bits88_2.in <== 11;
+    // for (x=7; x>=0; x--) {
+    //   log(num2bits88_2.out[x]);
+    // }
+
+  sha256In === sha256.out;
 }
 
 // component main {public [sha256In]} = TestSha256Msg(16, 4);

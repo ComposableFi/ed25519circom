@@ -367,12 +367,6 @@ function get_static_input_data() {
 }
 
 function getBinaryString(bitsMsg, bitsS, PointA, PointR) {
-  // console.log("msgs:", msgs)
-  // console.log("sigs:", sigs)
-  // console.log("public_keys:", public_keys)
-  // console.log("bitsMsg:", bitsMsg)
-  // console.log("bitsS:", bitsS)
-
   let s = "";
   for (i = 0; i < bitsMsg.length; i++) {
     // console.log('bitsMsg[i]:', bitsMsg[i], 'bitsMsg[i] len:', bitsMsg[i].length)
@@ -392,8 +386,6 @@ function getBinaryString(bitsMsg, bitsS, PointA, PointR) {
     }
   }
 
-  /**
-  // method 1
   let totalLen = 88;
 
   for (i = 0; i < PointA.length; i++) {
@@ -407,18 +399,12 @@ function getBinaryString(bitsMsg, bitsS, PointA, PointR) {
         } else if (pointVal == 1) {
           s += pointVal.toString().padStart(totalLen, 0);
         } else {
-          let num = buffer2bits(bigIntToLEBuffer(pointVal));
-          // console.log('PointA[i][j][k]:', PointA[i][j][k], 'num len:', num.length, 'num:', num)
-          if (num.length < totalLen) {
-            let subLen = totalLen - num.length;
-            for (h = 0; h < subLen; h++) {
-              num.unshift("0");
-            }
-          }
-          // console.log('PointA[i][j][k] 1:', PointA[i][j][k], 'num len:', num.length, 'num:', num)
-          for (x = 0; x < num.length; x++) {
-            s += num[x].toString();
-          }
+          let pointValBinary = pointVal.toString(16)
+          pointValBinary = hexToBinary(pointValBinary)
+          // console.log('1111 PointA[i][j][k]:', PointA[i][j][k], 'pointValBinary:', pointValBinary)
+          pointValBinary = pointValBinary.padStart(totalLen, 0)
+
+          s += pointValBinary;
         }
       }
     }
@@ -435,25 +421,18 @@ function getBinaryString(bitsMsg, bitsS, PointA, PointR) {
         } else if (pointVal == 1) {
           s += pointVal.toString().padStart(totalLen, 0);
         } else {
-          let num = buffer2bits(bigIntToLEBuffer(pointVal));
-          if (num.length < totalLen) {
-            let subLen = totalLen - num.length;
-            for (h = 0; h < subLen; h++) {
-              num.unshift("0");
-            }
-          }
-          for (x = 0; x < num.length; x++) {
-            s += num[x].toString();
-          }
+          let pointValBinary = pointVal.toString(16)
+          pointValBinary = hexToBinary(pointValBinary)
+          // console.log('1111 PointR[i][j][k]:', PointR[i][j][k], 'pointValBinary:', pointValBinary)
+          pointValBinary = pointValBinary.padStart(totalLen, 0)
+
+          s += pointValBinary;
         }
       }
     }
   }
-   */
 
   // console.log("s3:", s);
-  // console.log("s3 sha256:", sha256(s))
-  // return sha256(s, { asBytes: true });
   return s;
 }
 
@@ -475,6 +454,32 @@ function getBinaryString2(bitsMsg, bitsS, PointA, PointR) {
     for (j = 0; j < bitsS[i].length; j++) {
       // console.log("bitsS j:", bitsS[i][j])
       s += bitsS[i][j].toString();
+    }
+  }
+
+  let totalLen = 88;
+
+  for (i = 0; i < PointA.length; i++) {
+    // console.log("PointA i:", PointA[i])
+    for (j = 0; j < PointA[i].length; j++) {
+      // console.log("PointA j:", PointA[i][j])
+      for (k = 0; k < PointA[i][j].length; k++) {
+        let pointVal = PointA[i][j][k];
+        if (pointVal == 0) {
+          s += pointVal.toString().padStart(totalLen, 0);
+          // console.log('PointA[i][j][k]:', PointA[i][j][k], '000 pointVal len:', pointVal.length, 'pointVal.toString().padStart(totalLen, 0):', pointVal.toString().padStart(totalLen, 0))
+        } else if (pointVal == 1) {
+          s += pointVal.toString().padStart(totalLen, 0);
+          // console.log('PointA[i][j][k]:', PointA[i][j][k], '111 pointVal len:', pointVal.length, 'pointVal.toString().padStart(totalLen, 0):', pointVal.toString().padStart(totalLen, 0))
+        } else {
+          let pointValBinary = pointVal.toString(16)
+          pointValBinary = hexToBinary(pointValBinary)
+          // console.log('1111 PointA[i][j][k]:', PointA[i][j][k], 'pointValBinary:', pointValBinary)
+          pointValBinary = pointValBinary.padStart(totalLen, 0)
+
+          s += pointValBinary;
+        }
+      }
     }
   }
   // console.log("getBinaryString2 s3:", s);

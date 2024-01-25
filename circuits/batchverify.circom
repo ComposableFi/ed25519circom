@@ -41,8 +41,7 @@ template BatchVerify(n, m) {
   // S -> 255 bits + extra 1 bit
   // PointA -> 88 bits * 12
   // PointR -> 88 bits * 12
-  // component sha256 = Sha256(m * 2384);
-  component sha256 = Sha256(m * 272);
+  component sha256 = Sha256(m * 2384);
   var count = 0;
   for (i=0; i<m; i++) {
     for (j=0; j<n; j++) {
@@ -62,7 +61,6 @@ template BatchVerify(n, m) {
     }
   }
 
- /**
   var x;
   // PointA
   component num2bits88A[m * 4 * 3];
@@ -71,8 +69,8 @@ template BatchVerify(n, m) {
     for (j=0; j<4; j++) {
       for (k=0; k<3; k++) {
         num2bits88A[num2bitsCount] = Num2Bits(88);
-        num2bits88A[num2bitsCount].in <== PointR[i][j][k];
-        for (x=0; x<88; x++) {
+        num2bits88A[num2bitsCount].in <== PointA[i][j][k];
+        for (x=87; x>=0; x--) {
           sha256.in[count] <== num2bits88A[num2bitsCount].out[x];
           count += 1;
         }
@@ -89,7 +87,7 @@ template BatchVerify(n, m) {
       for (k=0; k<3; k++) {
         num2bits88R[num2bitsCount] = Num2Bits(88);
         num2bits88R[num2bitsCount].in <== PointR[i][j][k];
-        for (x=0; x<88; x++) {
+        for (x=87; x>=0; x--) {
           sha256.in[count] <== num2bits88R[num2bitsCount].out[x];
           count += 1;
         }
@@ -97,16 +95,13 @@ template BatchVerify(n, m) {
       }
     }
   }
-  */
 
-  log("\nlog in circom by sha256.circom:");
-   for (i=0; i<256; i++) {
-    log(sha256.out[i]);
-   }
+  // log("\nlog in circom by sha256.circom:");
+  //  for (i=0; i<256; i++) {
+  //   log(sha256.out[i]);
+  //  }
 
-  for (i=0; i<256; i++) {
-    sha256In[i] === sha256.out[i];
-  }
+  sha256In === sha256.out;
 
   // Components for individual verifiers
   component verifiers[m];
