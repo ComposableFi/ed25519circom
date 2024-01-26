@@ -38,7 +38,7 @@ function main() {
     PointR
   );
 
-  console.log(`binaryString: ${binaryString}`);
+  // console.log(`binaryString: ${binaryString}`);
 
   let sha256Input = "";
   for (let i = 0; i < binaryString.length; i += 4) {
@@ -53,7 +53,7 @@ function main() {
     msg: utils.binaryStringToArray(binaryString),
   };
 
-  console.log(`inputJson: ${JSON.stringify(inputJson)}`);
+  // console.log(`inputJson: ${JSON.stringify(inputJson)}`);
 }
 
 main();

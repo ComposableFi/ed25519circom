@@ -62,14 +62,6 @@ template TestSha256Msg(n, m) {
     }
   }
 
-    // test Num2Bits
-    // component num2bits88_2 = Num2Bits(8);
-    // log("1 in bits:");
-    // num2bits88_2.in <== 11;
-    // for (x=7; x>=0; x--) {
-    //   log(num2bits88_2.out[x]);
-    // }
-
   sha256In === sha256.out;
 }
 
