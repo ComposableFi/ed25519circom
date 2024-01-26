@@ -14,7 +14,7 @@ describe("Batch Verification test", () => {
       );
 
       // get input data
-      const { msgs, sigs, public_keys } = utils.get_input_data(2);
+      const { msgs, sigs, public_keys } = utils.get_input_data(4);
 
       // get input json
       const { bitsMsg, bitsS, PointA, PointR } = utils.get_input(
@@ -55,7 +55,6 @@ describe("Batch Verification test", () => {
 
       let inputJson = {
         sha256In: utils.sha256ToBits(sha256Input).bitsArray,
-        // msg: utils.binaryStringToArray(binaryString),
         msg: bitsMsg,
         S: bitsS,
         PointA: PointA,
@@ -66,7 +65,9 @@ describe("Batch Verification test", () => {
       writeFileSync(`./batchinput.json`, JSON.stringify(inputJson, null, 2));
 
       const witness = await cir.calculateWitness(inputJson, true);
-      // assert.ok(witness[3] === 0n);
+      // console.log("witness:", witness);
+
+      assert.ok(witness[259] === 0n);
     });
   });
 });

@@ -96,11 +96,6 @@ template BatchVerify(n, m) {
     }
   }
 
-  // log("\nlog in circom by sha256.circom:");
-  //  for (i=0; i<256; i++) {
-  //   log(sha256.out[i]);
-  //  }
-
   sha256In === sha256.out;
 
   // Components for individual verifiers
