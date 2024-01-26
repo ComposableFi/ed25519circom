@@ -139,7 +139,7 @@ template BatchVerify(n, m) {
 // n = 16, m = 4 in this example
 // component main {public [msg, S, PointA, PointR]} = BatchVerify(16, 4);
 // component main {public [msg, S]} = Ed25519Verifier(16);
-// component main {public [sha256In]} = BatchVerify(16, 4);
+component main {public [sha256In]} = BatchVerify(16, 4);
 
 // example for n = 128, m = 64
 // component main  {public [msg,S, PointA, PointR} = BatchVerify(128, 64);
