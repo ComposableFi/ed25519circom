@@ -86,7 +86,7 @@ Next, we generate a `.zkey` file that will contain the proving and verification 
 ```bash=
 snarkjs groth16 setup batchverify.r1cs pot23_final.ptau batchverify_0000.zkey
 ```
-**Notice:** Run `export NODE_OPTIONS=--max-old-space-size=8192` to Fix **JavaScript Heap Out of Memory Error**
+**Notice:** Run `export NODE_OPTIONS=--max-old-space-size=81920` to Fix **JavaScript Heap Out of Memory Error**
 
 Contribute to the phase 2 of the ceremony:
 
@@ -245,4 +245,19 @@ private inputs: 590
 private outputs: 0
 wires: 2760371
 labels: 26179059
+```
+
+#### 2.3. `4 messages` - latest code
+
+```bash=
+template instances: 316
+non-linear constraints: 7391154
+linear constraints: 0
+public inputs: 256
+private inputs: 1180 (1108 belong to witness)
+public outputs: 1
+wires: 19066867
+labels: 91470499
+2553.26user 518.04system 38:53.61elapsed 131%CPU (0avgtext+0avgdata 54728216maxresident)k
+0inputs+22948560outputs (0major+82005823minor)pagefaults 0swaps
 ```
