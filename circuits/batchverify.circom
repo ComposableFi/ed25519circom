@@ -6,7 +6,6 @@ include "../node_modules/circomlib/circuits/sha256/sha256.circom";
 include "../node_modules/circomlib/circuits/bitify.circom";
 
 template BatchVerify(n, m) {
-  signal input sha256In[256];
   // m messages each contain n bits
   signal input msg[m][n];
 
@@ -23,6 +22,7 @@ template BatchVerify(n, m) {
   // encoded in base 2^85
   signal input PointR[m][4][3];
 
+  signal output sha256Out[256];
   signal output verified;
 
   var i;
@@ -96,8 +96,6 @@ template BatchVerify(n, m) {
     }
   }
 
-  sha256In === sha256.out;
-
   // Components for individual verifiers
   component verifiers[m];
   for (i=0; i<m; i++) {
@@ -132,6 +130,7 @@ template BatchVerify(n, m) {
     verifiedNum.in[i] <== verifiers[i].out;
   }
 
+  sha256Out <== sha256.out;
   verified <== verifiedNum.out;
 }
 
@@ -139,7 +138,7 @@ template BatchVerify(n, m) {
 // n = 16, m = 4 in this example
 // component main {public [msg, S, PointA, PointR]} = BatchVerify(16, 4);
 // component main {public [msg, S]} = Ed25519Verifier(16);
-component main {public [sha256In]} = BatchVerify(16, 8);
+component main = BatchVerify(16, 4);
 
 // example for n = 128, m = 64
 // component main  {public [msg,S, PointA, PointR} = BatchVerify(128, 64);

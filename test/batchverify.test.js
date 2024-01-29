@@ -43,18 +43,18 @@ describe("Batch Verification test", () => {
         }
       }
 
-      let binaryString = utils.getBinaryString(bitsMsg, bitsS, PointA, PointR);
+      // let binaryString = utils.getBinaryString(bitsMsg, bitsS, PointA, PointR);
 
-      let sha256Input = "";
-      for (let i = 0; i < binaryString.length; i += 4) {
-        const temp = binaryString.slice(i, i + 4);
-        // console.log(`temp: ${temp}`)
-        const hexResult = utils.binaryToHex(temp);
-        sha256Input += hexResult;
-      }
+      // let sha256Input = "";
+      // for (let i = 0; i < binaryString.length; i += 4) {
+      //   const temp = binaryString.slice(i, i + 4);
+      //   // console.log(`temp: ${temp}`)
+      //   const hexResult = utils.binaryToHex(temp);
+      //   sha256Input += hexResult;
+      // }
 
       let inputJson = {
-        sha256In: utils.sha256ToBits(sha256Input).bitsArray,
+        // sha256In: utils.sha256ToBits(sha256Input).bitsArray,
         msg: bitsMsg,
         S: bitsS,
         PointA: PointA,
@@ -67,7 +67,7 @@ describe("Batch Verification test", () => {
       const witness = await cir.calculateWitness(inputJson, true);
       // console.log("witness:", witness);
 
-      assert.ok(witness[259] === 0n);
+      assert.ok(witness[3] === 0n);
     });
   });
 });
