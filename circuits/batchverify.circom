@@ -22,7 +22,7 @@ template BatchVerify(n, m) {
   // encoded in base 2^85
   signal input PointR[m][4][3];
 
-  signal output sha256Out[256];
+  signal output hash[2];
   signal output verified;
 
   var i;
@@ -125,12 +125,22 @@ template BatchVerify(n, m) {
       }
   }
 
+  component hashNum1 = Bits2Num(128);
+  component hashNum2 = Bits2Num(128);
+  for(i=0; i<128; i+=8) {
+    for(j=0; j<8; j++) {
+      hashNum1.in[i + j] <== sha256.out[i + (7-j)];
+      hashNum2.in[i + j] <== sha256.out[i + (7-j) + 128];
+    }
+  }
+
   component verifiedNum = Bits2Num(m);
   for (i=0; i<m; i++) {
     verifiedNum.in[i] <== verifiers[i].out;
   }
 
-  sha256Out <== sha256.out;
+  hash[0] <== hashNum1.out;
+  hash[1] <== hashNum2.out;
   verified <== verifiedNum.out;
 }
 
