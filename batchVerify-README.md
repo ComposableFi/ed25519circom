@@ -7,6 +7,7 @@ Curve operations and signature verification for Ed25519 digital signature scheme
 The circuits follow the reference implementation from [IETF RFC8032](https://datatracker.ietf.org/doc/html/rfc8032#section-6)
 
 ## 1. Installing dependencies
+
 - `npm install -g snarkjs`
 - Install Rust: `curl --proto '=https' --tlsv1.2 https://sh.rustup.rs -sSf | sh`
 - Clone and install circom - [circom docs](https://docs.circom.io/getting-started/installation/)
@@ -86,6 +87,7 @@ Next, we generate a `.zkey` file that will contain the proving and verification 
 ```bash=
 snarkjs groth16 setup batchverify.r1cs pot23_final.ptau batchverify_0000.zkey
 ```
+
 **Notice:** Run `export NODE_OPTIONS=--max-old-space-size=81920` to Fix **JavaScript Heap Out of Memory Error**
 
 Contribute to the phase 2 of the ceremony:
@@ -160,11 +162,13 @@ You can get something like the following in return:
 ```json=
 ["0x19721bf1e6a40b14b136daba5af87aff4f1d9c614dd12796c79f447f0dcdddba", "0x2a4bc5255eae8cfc33d8bce60244258b5160377d73f9f292b27842246d144f70"],[["0x23807555c654ec10dd9de1184fd585b0f235c64c83b0d2b9dc4f7f3934b083d6", "0x2af0c2dd9b462b7b63c0682646422b526d9b82608456ef09eadfd5bf2e3e9fa2"],["0x1688a3c4ded94b6d5958886feeeb697201fde9e6919f5bd6408a865af46de162", "0x07677f9ee01dcd2637a1e690caa8c40db5488ac0c45ba33bc5489c700db676b0"]],["0x27f0ddc72eca4525c42b39feaac1c159909cc09918beb7f63af68451750af042", "0x04ae2a4c2ef49ac3f01a0240eab924079406f552746cf4d18e32654d39101a79"],["0x0000000000000000000000000000000000000000000000000000000000000000"]
 ```
+
 Cut and paste the output of the command to the parameters field of the `verifyProof` method in Remix. If everything works fine, this method should return `TRUE`. You can try to change just a single bit of the parameters, and you will see that the result is verifiable `FALSE`.
 
 ## Appendix
 
 ### 1. Inputs explanation
+
 `msg` is the data for the signature
 
 `R8` is the first 256 bits of the signature (LSB to MSB)
@@ -175,7 +179,7 @@ Cut and paste the output of the command to the parameters field of the `verifyPr
 
 `PointA` is the point representing the public key on the elliptic curve (encoded in base 2^85 for brevity)
 
-`PointR` is the point representing the R8 value on the elliptic curve (encoded in base 2^85) 
+`PointR` is the point representing the R8 value on the elliptic curve (encoded in base 2^85)
 
 The [algorithm](https://datatracker.ietf.org/doc/html/rfc8032#section-6) we follow only takes in `A` and `R8` in binary form, and is decompressed to get `PointA` and `PointR` respectively. However, decompression is an expensive algorithm to perform in a circuit. On the other hand, compression is cheap and easy to implement. So, we use a nifty little trick to push the onus of providing both on the `prover` and perform equality checks after compressing the points within the circuit. [Ref](https://github.com/Electron-Labs/ed25519-circom/blob/532f638b4d6ae4684a1f0907df6c92676f0ae8df/circuits/verify.circom#L57)
 
@@ -185,37 +189,7 @@ You can find all helper functions to change encodings from well-known formats to
 
 In your JSON file, you'll structure the input data like this:
 
-`
-{
-  "msg": [
-    [/* Your first message bytes here */],
-    [/* Your second message bytes here */],
-    [/* Your third message bytes here */],
-    [/* Your fourth message bytes here */]
-  ],
-  "msgLengths": [
-    /* Lengths of your messages corresponding to msg array */
-  ],
-  "S": [
-    [/* Your S values for message 1 */],
-    [/* Your S values for message 2 */],
-    [/* Your S values for message 3 */],
-    [/* Your S values for message 4 */]
-  ],
-  "PointA": [
-    [/* Your PointA values for message 1 */],
-    [/* Your PointA values for message 2 */],
-    [/* Your PointA values for message 3 */],
-    [/* Your PointA values for message 4 */]
-  ],
-  "PointR": [
-    [/* Your PointR values for message 1 */],
-    [/* Your PointR values for message 2 */],
-    [/* Your PointR values for message 3 */],
-    [/* Your PointR values for message 4 */]
-  ]
-}
-`
+`{ "msg": [ [/* Your first message bytes here */], [/* Your second message bytes here */], [/* Your third message bytes here */], [/* Your fourth message bytes here */] ], "msgLengths": [ /* Lengths of your messages corresponding to msg array */ ], "S": [ [/* Your S values for message 1 */], [/* Your S values for message 2 */], [/* Your S values for message 3 */], [/* Your S values for message 4 */] ], "PointA": [ [/* Your PointA values for message 1 */], [/* Your PointA values for message 2 */], [/* Your PointA values for message 3 */], [/* Your PointA values for message 4 */] ], "PointR": [ [/* Your PointR values for message 1 */], [/* Your PointR values for message 2 */], [/* Your PointR values for message 3 */], [/* Your PointR values for message 4 */] ] }`
 
 ### 2. Circuit information
 
@@ -241,7 +215,7 @@ non-linear constraints: 2614748
 linear constraints: 0
 public inputs: 0
 public outputs: 1
-private inputs: 590 
+private inputs: 590
 private outputs: 0
 wires: 2760371
 labels: 26179059
