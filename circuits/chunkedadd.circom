@@ -5,18 +5,15 @@ include "./lt.circom";
 // Template for Chunked Adder
 // m: Number of bits in each input
 // n: Number of inputs
-// base: Base for calculations (e.g., 2 for binary)
-template ChunkedAdd(m, n, base){
-  assert(n >= 0 && m >= n);
-  assert(base >= 0 && base < 256);
+template ChunkedAdd(m){
   // Calculate the total number of outputs based on inputs
-  var numOutputs = calculateNumOutputs(m, n, base);
+  var numOutputs = calculateNumOutputs(m, 2, 85);
   var i;
   var j;
-  var power =  2 ** base;
+  var power =  2 ** 85;
 
   // Define input signal for a 2D array of size [n][m]
-  signal input in[n][m];
+  signal input in[2][m];
   // Define partial sum signals for each column (m bits each)
   signal psum[m];
   // Define carry signals for each output
@@ -25,12 +22,12 @@ template ChunkedAdd(m, n, base){
   signal output out[numOutputs];
 
   // Create an array of LessThanPower components for each input bit
-  component lt1[n][m];
+  component lt1[2][m];
 
-  for(i = 0; i < n; i++) {
+  for(i = 0; i < 2; i++) {
     for (j = 0; j < m; j++) {
       // Connect each input bit to a LessThanPower component
-      lt1[i][j] = LessThanPower(base);
+      lt1[i][j] = LessThanPower();
       lt1[i][j].in <== in[i][j];
       // Ensure the output of each LessThanPower component is 1
       lt1[i][j].out === 1;
@@ -42,7 +39,7 @@ template ChunkedAdd(m, n, base){
   for (j = 0; j < m; j++){
     acc = 0;
 
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < 2; i++) {
       // Accumulate the input bits column-wise
       acc += in[i][j];
     }
@@ -99,7 +96,7 @@ template ChunkedAdd(m, n, base){
   component lt2[numOutputs];
   for(i = 0; i < numOutputs; i++) {
     // Connect each output bit to a LessThanPower component
-    lt2[i] = LessThanPower(base);
+    lt2[i] = LessThanPower();
     lt2[i].in <== out[i];
     // Ensure that each output bit times its LessThanPower component's output is the same as the output itself
     out[i] * lt2[i].out === out[i];
@@ -107,32 +104,27 @@ template ChunkedAdd(m, n, base){
 }
 
 // Template for Chunked Adder with Irregular Input Sizes
-// m: Size of the larger input (a)
-// n: Size of the smaller input (b)
-// base: Base for calculations (e.g., 2 for binary)
-// This function assumes m>=n
-template ChunkedAdderIrregular(m, n, base){
-    assert(m >= n);
+template ChunkedAdderIrregular(){
     // Define input signals for two arrays a and b
-    signal input a[m];
-    signal input b[n];
-    // Define partial sum signals (m bits)
-    signal psum[m];
-    // Define carry signals (m + 1 bits)
-    signal carry[m + 1];
-    // Define output signals (m + 1 bits)
-    signal output sum[m + 1];
+    signal input a[9];
+    signal input b[6];
+    // Define partial sum signals (9 bits)
+    signal psum[9];
+    // Define carry signals (9 + 1 bits)
+    signal carry[10];
+    // Define output signals (9 + 1 bits)
+    signal output sum[10];
 
     // Calculate the power based on the specified base
-    var power = 2 ** base;
+    var power = 2 ** 85;
 
     // Calculate the partial sums for the first n bits
-    for (var i = 0; i < n ; i++){
+    for (var i = 0; i < 6 ; i++){
         psum[i] <== a[i] + b[i];
     }
 
     // For the remaining bits in a, just copy the value from a
-    for (var i = n; i < m ; i++){
+    for (var i = 6; i < 9 ; i++){
         psum[i] <== a[i];
         // Ensure that each addition result is within range
         assert(psum[i] < power);
@@ -141,15 +133,15 @@ template ChunkedAdderIrregular(m, n, base){
     // Initialize the first carry as 0
     carry[0] <== 0;
 
-    signal remainders[m + 1];
-    signal quotients[m + 1];
-    signal divideBaseTemp[m + 1];
+    signal remainders[10];
+    signal quotients[10];
+    signal divideBaseTemp[10];
 
-    component lt3[m + 1];
-    component lt4[m + 1];
+    component lt3[10];
+    component lt4[10];
 
     // Perform addition and carry propagation
-    for (var i = 0; i < m; i++){
+    for (var i = 0; i < 9; i++){
         var currentSum = psum[i] + carry[i];
 
         remainders[i] <-- currentSum % power; // modulo base, remainder
@@ -164,25 +156,25 @@ template ChunkedAdderIrregular(m, n, base){
         currentSum === carry[i + 1] * power + sum[i];
 
         // Ensure that sum[i] and carry[i + 1] are both below 2^base
-        lt3[i] = LessThanPower(base);
+        lt3[i] = LessThanPower();
         lt3[i].in <== sum[i];
         lt3[i].out === 1;
 
-        lt4[i] = LessThanPower(base);
+        lt4[i] = LessThanPower();
         lt4[i].in <== carry[i + 1];
         lt4[i].out === 1;
     }
 
     // The last output is the final carry
-    sum[m] <== carry[m];
+    sum[9] <== carry[9];
 
     // Create LessThanPower components to assert that the first and last outputs are 1
-    component lt1 = LessThanPower(base);
+    component lt1 = LessThanPower();
     lt1.in <== sum[0];
     lt1.out === 1;
 
-    component lt2 = LessThanPower(base);
-    lt2.in <== sum[m];
+    component lt2 = LessThanPower();
+    lt2.in <== sum[9];
     lt2.out === 1;
 }
 

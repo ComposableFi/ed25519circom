@@ -1,14 +1,23 @@
-pragma circom 2.0.0;
+pragma circom 2..0;
 
 include "binadd.circom";
 
+// Computes the bit subtraction signal `out[0] := in[0] - in[1]`.
+//
+// Each input `in` should consist of a single bit, i.e., be binary values {0, 1}.
+//
+// The final output bit `out[nBits + 1]` represents the carry flag and will be set to `1` if the
+// subtraction resulted in borrowing from the previous number representation. Consequently,
+// the output signal `out` will comprise `nBits + 1` elements.
 template BinSub(nBits) {
   // Ensure nBits is a non-negative integer
   assert(nBits >= 0);
+
   // Define two input arrays of nBits each, The input value is 0 or 1
   signal input in[2][nBits];
+
    // Define an output array of nBits+1
-  signal output out[nBits];
+  signal output out[nBits + 1];
 
   var i;
   component add1ToFlipped = BinAdd(nBits);
@@ -28,7 +37,5 @@ template BinSub(nBits) {
 
   for (i=0; i<nBits; i++) {
     out[i] <== addWithComplement.out[i];
-    // Fail on Underflow
-    assert(out[i] >= 0);
   }
 }

@@ -308,7 +308,10 @@ function mod_exp(a, p, e) {
     return out;
 }
 
-// a has 3 registers
+// This function has the following assumptions:
+// - a has 3 registers
+
+// a must be 3 registers as the caller uses only 3 limbs of 85 bits
 // p has 3 registers
 // p is a prime
 // if a == 0 mod p, returns 0

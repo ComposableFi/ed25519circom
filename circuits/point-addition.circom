@@ -15,7 +15,6 @@ template PointAdd(){
     var constant_neg_d[3] = [36453506357546404448470858,34096743896386538864219637,13898602798132607198219823];
     var constant_d[3] = [2232119870121729142126755,4588882331281594726377994,24787023429535526392377808];
     var i;
-    var base=85;
 
     // Input points P and Q (caller should ensure validity)
     signal input P[4][3];
@@ -27,12 +26,12 @@ template PointAdd(){
     // These formulas are well-known in elliptic curve cryptography
 
     // Formulas for X1 * X2, Y1 * Y2, X1 * Y2, X2 * Y1, T1 * T2 and Z1 * Z2
-    component X_1X_2 = ChunkedMul(3, 3, base);
-    component Y_1Y_2 = ChunkedMul(3, 3, base);
-    component X_1Y_2 = ChunkedMul(3, 3, base);
-    component X_2Y_1 = ChunkedMul(3, 3, base);
-    component T_1T_2 = ChunkedMul(3, 3, base);
-    component Z_1Z_2 = ChunkedMul(3, 3, base);
+    component X_1X_2 = ChunkedMul(3, 3, 85);
+    component Y_1Y_2 = ChunkedMul(3, 3, 85);
+    component X_1Y_2 = ChunkedMul(3, 3, 85);
+    component X_2Y_1 = ChunkedMul(3, 3, 85);
+    component T_1T_2 = ChunkedMul(3, 3, 85);
+    component Z_1Z_2 = ChunkedMul(3, 3, 85);
 
     // Initialize and connect the multiplication components
     for(i=0;i<3;i++){
@@ -41,10 +40,10 @@ template PointAdd(){
 
         Y_1Y_2.in1[i] <== P[1][i];
         Y_1Y_2.in2[i] <== Q[1][i];
-        
+
         X_1Y_2.in1[i] <== P[0][i];
         X_1Y_2.in2[i] <== Q[1][i];
-        
+
         X_2Y_1.in1[i] <== P[1][i];
         X_2Y_1.in2[i] <== Q[0][i];
 
@@ -56,8 +55,8 @@ template PointAdd(){
     }
 
     // Define components for additional arithmetic operations
-    component T_1T_2_d = ChunkedMul(6, 3, base);
-    component T_1T_2_neg_d = ChunkedMul(6, 3, base);
+    component T_1T_2_d = ChunkedMul(6, 3, 85);
+    component T_1T_2_neg_d = ChunkedMul(6, 3, 85);
 
     for(i=0;i<2*3;i++){
        T_1T_2_d.in1[i] <== T_1T_2.out[i];
@@ -70,10 +69,10 @@ template PointAdd(){
     }
 
     // Define components for chunked additions
-    component e_add = ChunkedAdd(6,2,base);
-    component f_add = ChunkedAdderIrregular(9,6,base);
-    component g_add = ChunkedAdderIrregular(9,6,base);
-    component h_add = ChunkedAdd(6,2,base);
+    component e_add = ChunkedAdd(6);
+    component f_add = ChunkedAdderIrregular();
+    component g_add = ChunkedAdderIrregular();
+    component h_add = ChunkedAdd(6);
     
     // Connect inputs for chunked additions
     for(i=0;i<6;i++){
@@ -91,10 +90,10 @@ template PointAdd(){
     }
 
     // Define components for final modulus operations
-    component final_mul1 = ChunkedMul(10, 7, base);
-    component final_mul2 = ChunkedMul(10, 7, base);
-    component final_mul3 = ChunkedMul(10, 10, base);
-    component final_mul4 = ChunkedMul(7, 7, base);
+    component final_mul1 = ChunkedMul(10, 7, 85);
+    component final_mul2 = ChunkedMul(10, 7, 85);
+    component final_mul3 = ChunkedMul(10, 10, 85);
+    component final_mul4 = ChunkedMul(7, 7, 85);
 
     for(i=0;i<7;i++){
         final_mul1.in2[i] <== e_add.out[i];
@@ -128,14 +127,14 @@ template PointAdd(){
     for(i=0;i<14;i++){
         final_modulo4.in[i] <== final_mul4.out[i];
     }
-    
+
     // Assign the results to the output points R
     for(i=0;i<3;i++){
         R[0][i] <== final_modulo1.out[i];
         R[1][i] <== final_modulo2.out[i];
         R[2][i] <== final_modulo3.out[i];
-        R[3][i] <== final_modulo4.out[i];    
-    } 
+        R[3][i] <== final_modulo4.out[i];
+    }
 }
 
 template DoublePt(){

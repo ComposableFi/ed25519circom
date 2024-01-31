@@ -32,7 +32,7 @@ template BigModInv() {
   component lt[3];
   // Perform less-than checks to ensure the result is within a certain range
   for (var i = 0; i < 3; i++) {
-    lt[i] = LessThanPower(85);
+    lt[i] = LessThanPower();
     // Connect the less-than component inputs
     lt[i].in <== out[i];
     // Ensure the result is within a certain range
