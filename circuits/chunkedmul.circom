@@ -87,11 +87,9 @@ template BinMulFast(m, n) {
       out[i] <== bitifiedProduct[0][i];
     }
   } else {
-    
       for (i=0; i<m+n; i++) {
         out[i] <== adders[numChunks1*numChunks2-2].out[i];
       }
-  
   }
 }
 
