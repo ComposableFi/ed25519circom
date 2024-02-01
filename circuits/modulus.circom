@@ -378,6 +378,7 @@ template ModulusWith25519Chunked51(n) {
   for (i = 0; i < n; i++) {
       assert(in[i] >= 0);
     }
+  var base=85;
 
   component mod2p;
   component mul;
@@ -401,7 +402,7 @@ template ModulusWith25519Chunked51(n) {
 
     mod2p.in[3] <== 0;
 
-    mul = ChunkedMul(n-3, 1, 85);
+    mul = ChunkedMul(n-3, 1, base);
     for(i = 0; i < n-3; i++) {
       mul.in1[i] <== in[3+i];
     }
@@ -413,7 +414,7 @@ template ModulusWith25519Chunked51(n) {
       mod.in[i] <== mul.out[i];
     }
 
-    adder = ChunkedAdd(3);
+    adder = ChunkedAdd(3, 2, base);
     for (i = 0; i < 3; i++) {
       adder.in[0][i] <== mod2p.out[i];
       adder.in[1][i] <== mod.out[i];
@@ -442,6 +443,7 @@ template ModulusAgainst2PChunked51() {
 
   // Chunked representation of the prime 'p' (2^255 - 19)
   var p[4] = [38685626227668133590597613, 38685626227668133590597631, 38685626227668133590597631, 0];
+  var base = 85;
 
  // Validate the input chunks: each chunk should be non-negative and less than the base
   for (i = 0; i < 4; i++) {

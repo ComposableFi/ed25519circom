@@ -1,6 +1,7 @@
 pragma circom 2.0.0;
 include "./lt.circom";
 // Template for chunked binary subtraction
+// k is assumed to be a positive, non-zero number
 template ChunkedSub(k) {
   // Define arrays of length k representing the operands for subtraction
   signal input a[k];

@@ -186,27 +186,33 @@ template PointEqual() {
   and1[0].a <== equal[0][0].out;
   and1[0].b <== equal[1][0].out;
 
-  // CVF15 audit fix
-  component and2_2 = AND();
-
-  for (i=1; i<3; i++) {
-    for (j = 0; j < 2; j++) {
-      equal[j][i] = IsEqual();
-      equal[j][i].in[0] <== mod[2 * j].out[i];
-      equal[j][i].in[1] <== mod[2 * j + 1].out[i];
-    }
-
-    and1[i] = AND();
-    and1[i].a <== equal[0][i].out;
-    and1[i].b <== equal[1][i].out;
-
-    // audit fix CVF15
-    if (i == 2) {
-      and2_2.a <== and1[i - 1].out;
-      and2_2.b <== and1[i].out;
-    }
-
+  for (j = 0; j < 2; j++) {
+    equal[j][1] = IsEqual();
+    equal[j][1].in[0] <== mod[2 * j].out[1];
+    equal[j][1].in[1] <== mod[2 * j + 1].out[1];
   }
 
-  out <== and2_2.out;
+  and1[1] = AND();
+  and1[1].a <== equal[0][1].out;
+  and1[1].b <== equal[1][1].out;
+
+  and2[0] = AND();
+  and2[0].a <== and1[0].out;
+  and2[0].b <== and1[1].out;
+
+  for (j = 0; j < 2; j++) {
+    equal[j][2] = IsEqual();
+    equal[j][2].in[0] <== mod[2 * j].out[2];
+    equal[j][2].in[1] <== mod[2 * j + 1].out[2];
+  }
+
+  and1[2] = AND();
+  and1[2].a <== equal[0][2].out;
+  and1[2].b <== equal[1][2].out;
+
+  and2[1] = AND();
+  and2[1].a <== and2[0].out;
+  and2[1].b <== and1[2].out;
+
+  out <== and2[1].out;
 }

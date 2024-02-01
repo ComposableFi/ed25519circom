@@ -3,7 +3,8 @@ pragma circom 2.0.0;
 include "../node_modules/circomlib/circuits/bitify.circom";
 
 template Chunkify(n, chunkSize) {
-  // Ensure chunkSize is greater than 0
+  // Ensure chunkSize and n are greater than 0
+  assert(n > 0);
   assert(chunkSize > 0);
   // Define the input signal containing 'n' bits
   signal input in[n];
@@ -14,7 +15,7 @@ template Chunkify(n, chunkSize) {
 
   // Define an array of bit converters for each chunk
   component bitifer[numChunks];
-  
+
   // Initialize variables
   var remaining = n;
   var i;

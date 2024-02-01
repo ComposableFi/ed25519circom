@@ -260,16 +260,12 @@ function prod(a, b) {
 // a has 3 registers
 // p has 3 registers
 // e has 3 registers
-// p is a prime
+// p is a prime with 3 positive, non-zero registers
 // computes a^e mod p
 function mod_exp(a, p, e) {
-    assert(p[2] > 0);
-
-    // fix CVF-4
-    // simple test that p is a prime
-    assert(p[0] != 0);
-    assert(p[2] !=0);
-    // End of CVF-4
+    for (var i = 0; i < 3; i++) {
+        assert(p[i] > 0);
+    }
 
     var eBits[500]; // length is k * n
     for (var i = 0; i < 3; i++) {
@@ -308,10 +304,7 @@ function mod_exp(a, p, e) {
     return out;
 }
 
-// This function has the following assumptions:
-// - a has 3 registers
-
-// a must be 3 registers as the caller uses only 3 limbs of 85 bits
+// a has 3 registers
 // p has 3 registers
 // p is a prime
 // if a == 0 mod p, returns 0
@@ -333,13 +326,9 @@ function mod_inv(a, p) {
         return ret;
     }
 
-    var pCopy[100];
-    for (var i = 0; i < 100; i++) {
-        if (i < 3) {
-            pCopy[i] = p[i];
-        } else {
-            pCopy[i] = 0;
-        }
+    var pCopy[3];
+    for (var i = 0; i < 3; i++) {
+        pCopy[i] = p[i];
     }
 
     var two[100];
@@ -348,7 +337,7 @@ function mod_inv(a, p) {
     }
     two[0] = 2;
 
-    var pMinusTwo[100];
+    var pMinusTwo[3];
     pMinusTwo = long_sub(3, pCopy, two);
 
     var out[100];

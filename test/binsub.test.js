@@ -17,11 +17,10 @@ describe('Binary Subtracter Test', () => {
       asBits2.push(0n);
       const witness = await cir.calculateWitness({ in: [asBits1, asBits2] }, true);
 
-      const c = BigInt('500000000');
-      const buf3 = utils.bigIntToLEBuffer(c);
-      const asBits3 = utils.buffer2bits(buf3);
-      const expected = utils.pad(asBits3, 200);
-
+      const expected = utils.pad(
+        utils.normalize(utils.buffer2bits(utils.bigIntToLEBuffer(a - b))),
+        200,
+      );
       assert.ok(witness.slice(1, 201).every((u, i) => u === expected[i]));
       assert.equal(witness[201], 0n);
     });
