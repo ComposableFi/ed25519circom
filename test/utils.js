@@ -1,6 +1,7 @@
 const bigintModArith = require("bigint-mod-arith");
 const crypto = require("crypto");
 const nacl = require("tweetnacl");
+const { bigInt } = require("fast-check");
 
 function buffer2bits(buff) {
   const res = [];
@@ -399,10 +400,10 @@ function getBinaryString(bitsMsg, bitsS, PointA, PointR) {
         } else if (pointVal == 1) {
           s += pointVal.toString().padStart(totalLen, 0);
         } else {
-          let pointValBinary = pointVal.toString(16)
-          pointValBinary = hexToBinary(pointValBinary)
+          let pointValBinary = pointVal.toString(16);
+          pointValBinary = hexToBinary(pointValBinary);
           // console.log('1111 PointA[i][j][k]:', PointA[i][j][k], 'pointValBinary:', pointValBinary)
-          pointValBinary = pointValBinary.padStart(totalLen, 0)
+          pointValBinary = pointValBinary.padStart(totalLen, 0);
 
           s += pointValBinary;
         }
@@ -421,10 +422,10 @@ function getBinaryString(bitsMsg, bitsS, PointA, PointR) {
         } else if (pointVal == 1) {
           s += pointVal.toString().padStart(totalLen, 0);
         } else {
-          let pointValBinary = pointVal.toString(16)
-          pointValBinary = hexToBinary(pointValBinary)
+          let pointValBinary = pointVal.toString(16);
+          pointValBinary = hexToBinary(pointValBinary);
           // console.log('1111 PointR[i][j][k]:', PointR[i][j][k], 'pointValBinary:', pointValBinary)
-          pointValBinary = pointValBinary.padStart(totalLen, 0)
+          pointValBinary = pointValBinary.padStart(totalLen, 0);
 
           s += pointValBinary;
         }
@@ -472,10 +473,10 @@ function getBinaryString2(bitsMsg, bitsS, PointA, PointR) {
           s += pointVal.toString().padStart(totalLen, 0);
           // console.log('PointA[i][j][k]:', PointA[i][j][k], '111 pointVal len:', pointVal.length, 'pointVal.toString().padStart(totalLen, 0):', pointVal.toString().padStart(totalLen, 0))
         } else {
-          let pointValBinary = pointVal.toString(16)
-          pointValBinary = hexToBinary(pointValBinary)
+          let pointValBinary = pointVal.toString(16);
+          pointValBinary = hexToBinary(pointValBinary);
           // console.log('1111 PointA[i][j][k]:', PointA[i][j][k], 'pointValBinary:', pointValBinary)
-          pointValBinary = pointValBinary.padStart(totalLen, 0)
+          pointValBinary = pointValBinary.padStart(totalLen, 0);
 
           s += pointValBinary;
         }
@@ -493,15 +494,17 @@ function sha256ToBits(input) {
   // inputHex = input.toHex();
   // let hash = crypto.createHash("sha256").update(inputHex, "hex").digest("hex");
   let hash = crypto.createHash("sha256").update(input, "hex").digest("hex");
-  console.log(`hash: ${hash}`);
+  // console.log(`hash: ${hash}`);
 
   const binaryString = hexToBinary(hash);
-  console.log(`sha256ToBits: ${binaryString}`);
+  // console.log(`sha256ToBits: ${binaryString}`);
 
   const bitsArray = binaryStringToArray(binaryString);
   // console.log(`bitsArray: ${bitsArray}`);
 
-  return { binaryString: input, bitsArray: bitsArray };
+  return {
+    bitsArray: bitsArray,
+  };
 }
 
 function binaryStringToArray(binaryString) {
@@ -521,6 +524,16 @@ function hexToBinary(hexString) {
 
 function binaryToHex(binaryString) {
   return parseInt(binaryString, 2).toString(16);
+}
+
+function bits2Num(bitsArary) {
+  let lc1 = BigInt("0");
+  let e2 = BigInt("1");
+  for (let i = 0; i < 128; i++) {
+    lc1 += BigInt(bitsArary[i]) * BigInt(e2);
+    e2 = BigInt(e2) + BigInt(e2);
+  }
+  return lc1;
 }
 
 module.exports = {
@@ -548,4 +561,5 @@ module.exports = {
   hexToBinary,
   binaryStringToArray,
   getBinaryString2,
+  bits2Num
 };

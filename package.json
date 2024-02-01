@@ -11,6 +11,7 @@
     "test-scalarmul": "mocha --colors --max-old-space-size=4000 --timeout 300000 test/scalarmul.test.js",
     "test-verify": "mocha --colors --max-old-space-size=4000 --timeout 4000000 test/ed25519verfication.test.js ",
     "test-batch-verify": "mocha --colors --max-old-space-size=4000 --timeout 12000000 test/batchverify.test.js",
+    "test-h2": "mocha --colors --max-old-space-size=4000 --timeout 12000000 test/testH2.test.js",
     "test-sha256": "mocha --colors --max-old-space-size=4000 --timeout 12000000 test/testSha256.test.js",
     "test-sha256Msg": "mocha --colors --max-old-space-size=4000 --timeout 12000000 test/testSha256Msg.test.js",
     "clean": "rm -rf node_modules && make clean && npm i",

@@ -1,18 +1,20 @@
 const path = require("path");
 const assert = require("assert");
 const wasmTester = require("circom_tester").wasm;
+const crypto = require("crypto");
 const utils = require("./utils");
+const { bigInt } = require("fast-check");
 const { writeFileSync } = require("fs");
 
-describe("Test sha256", () => {
-  describe("test sha256", () => {
+describe("Test H2", () => {
+  describe("when testing against one test vectors with 16 bits of message", () => {
     it("should verify correctly", async () => {
       const cir = await wasmTester(
-        path.join(__dirname, "circuits", "testSha256Msg.circom")
+        path.join(__dirname, "circuits", "testH2.circom")
       );
 
       // get input data
-      const { msgs, sigs, public_keys } = utils.get_input_data(1);
+      const { msgs, sigs, public_keys } = utils.get_input_data(4);
 
       // get input json
       const { bitsMsg, bitsS, PointA, PointR } = utils.get_input(
@@ -41,11 +43,7 @@ describe("Test sha256", () => {
         }
       }
 
-      // bits array
-      console.log(`bitsMsg length: ${bitsMsg.length}, bitsMsg: ${bitsMsg}`);
-
-      let binaryString = utils.getBinaryString2(bitsMsg, bitsS, PointA, PointR);
-      // console.log(`binaryString: ${binaryString}`);
+      let binaryString = utils.getBinaryString(bitsMsg, bitsS, PointA, PointR);
 
       let sha256Input = "";
       for (let i = 0; i < binaryString.length; i += 4) {
@@ -54,21 +52,30 @@ describe("Test sha256", () => {
         const hexResult = utils.binaryToHex(temp);
         sha256Input += hexResult;
       }
+      const sha256ToBitsResult = utils.sha256ToBits(sha256Input);
+      let firstPartArray = sha256ToBitsResult.bitsArray.slice(0, 128);
+      let secondPartArray = sha256ToBitsResult.bitsArray.slice(128, 256);
+
+      // the first half of sha256 as decimal number
+      let lc1 = utils.bits2Num(firstPartArray);
+      // the second half of sha256 as decimal number
+      let lc2 = utils.bits2Num(secondPartArray);
 
       let inputJson = {
-        sha256In: utils.sha256ToBits(sha256Input).bitsArray,
+        hash: [lc1, lc2],
         msg: bitsMsg,
         S: bitsS,
         PointA: PointA,
+        PointR: PointR,
       };
 
       // write batchinput.json to a file
-      // writeFileSync(`./batchinput-test.json`, JSON.stringify(inputJson, null, 2));
+      writeFileSync(`./batchinput.json`, JSON.stringify(inputJson, null, 2));
 
       const witness = await cir.calculateWitness(inputJson, true);
       // console.log("witness:", witness);
 
-      // assert.ok(witness[3] === 1n);
+      assert.ok(witness[3] === 0n);
     });
   });
 });

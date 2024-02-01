@@ -9,7 +9,7 @@ template BatchVerify(n, m) {
   // 2 decimal numbers representing the sha256 hash
   // hash[0] is the first half, from left to middle
   // hash[1] is the second half, from middle to right
-  signal input hash[2]; 
+  signal input hash[2];
 
   // m messages each contain n bits
   signal input msg[m][n];
@@ -134,9 +134,9 @@ template BatchVerify(n, m) {
   component hashNum1 = Bits2Num(128);
   for(i=0; i<128; i++) {
     // 2nd half of sha256
-    hashNum1.in[i] <== sha256.out[i];
+    hashNum0.in[i] <== sha256.out[i];
     // 1st half of sha256 
-    hashNum0.in[i] <== sha256.out[i + 128];
+    hashNum1.in[i] <== sha256.out[i + 128];
   }
 
   component verifiedNum = Bits2Num(m);
