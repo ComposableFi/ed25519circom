@@ -160,7 +160,7 @@ snarkjs generatecall
 You can get something like the following in return:
 
 ```json=
-["0x27d96e0e794056ab4b9fcc39caf5b4a70a9e3324212d3d1bc89bd3608fb45840", "0x26a5fb755f19ff8754c945f1419793a2ffabd12ee8c2c3530b893c0f253202aa"],[["0x234c324eb7ee406208aba107d24f38f1e2ee447b7d6fea8e64538204da6d8e23", "0x16ff0e0f03a7a196cb478e8b1c01f7c970541a3f89c23fc59eb41cbe57bdd6ce"],["0x1113d3909b28f2702db3ca04787e8e6258ac6cc4407033737fe9518f550b7632", "0x2ba0e5cbb77b58f41379d3a479ad0eb955f05c24b7212defbea77153de452e64"]],["0x2653a5a64dd44a4a3cb7f6edbc6999cf9c921b8502021f04e0dea50d5458691f", "0x017ea20f9cf8b4b026873cf9e761706c5d94bd3468268b9065084d8e7a1898ff"],["0x000000000000000000000000000000000e1b1ff281db1eaba3db87c63471cde0","0x0000000000000000000000000000000081289cefe886a1223b59939024154498","0x0000000000000000000000000000000000000000000000000000000000000000"]
+["0x16fc0be1fa40b212a95e7a6e372431555dcff2ff89b6ccaef24ca991b7369005", "0x024750c69012337db26ccfb19d80bf260296e78fed90e4604aaa47db8b7adbb1"],[["0x0d1d576dfe3ed21672450cea97665518d867cc7e6bea740ca3fec1ca3e4f5dc3", "0x0a475e6fec24e23ef49e906b92922749d9de312b8d8fdedba6d3c61210d2d4f1"],["0x287ffb87f57be9339c6e4999e651d2fe00390839f216454941e8763709d8e97d", "0x096c45858988f5331549afb86971625be5b90db60fdce93a52f9586e58aa684d"]],["0x24721ce05efabf0950ee5fd69f0abc23fa5500fc22a23e8f6872591b28cbe495", "0x2fc9ee99132f523e463fba8a9a4ad6b4edd90504268ab9ae94ddf56542ce45f7"],["0x0000000000000000000000000000000000000000000000000000000000000000","0x00000000000000000000000000000000f2ea3e85d27e1196d2cce5e341732faa","0x0000000000000000000000000000000059febfd42604916359ad5584ac61db77"]
 ```
 
 Cut and paste the output of the command to the parameters field of the `verifyProof` method in Remix. If everything works fine, this method should return `TRUE`. You can try to change just a single bit of the parameters, and you will see that the result is verifiable `FALSE`.
@@ -193,45 +193,24 @@ In your JSON file, you'll structure the input data like this:
 
 ### 2. Circuit information
 
-#### 2.1. `1 message`
+#### 2.1. `4 message` - with `hash[2]` as public input
 
 ```bash=
-template instances: 216
-non-linear constraints: 1307374
-linear constraints: 0
-public inputs: 0
-public outputs: 1
-private inputs: 295
-private outputs: 0
-wires: 1380186
-labels: 13089531
-```
-
-#### 2.2. `2 messages`
-
-```bash=
-template instances: 216
-non-linear constraints: 2614748
-linear constraints: 0
-public inputs: 0
-public outputs: 1
-private inputs: 590
-private outputs: 0
-wires: 2760371
-labels: 26179059
-```
-
-#### 2.3. `4 messages` - latest code
-
-```bash=
-template instances: 316
+template instances: 317
 non-linear constraints: 7391154
 linear constraints: 0
-public inputs: 256
+public inputs: 2
 private inputs: 1180 (1108 belong to witness)
 public outputs: 1
 wires: 19066867
-labels: 91470499
-2553.26user 518.04system 38:53.61elapsed 131%CPU (0avgtext+0avgdata 54728216maxresident)k
-0inputs+22948560outputs (0major+82005823minor)pagefaults 0swaps
+labels: 91470503
+Written successfully: ./batchverify.r1cs
+Written successfully: ./batchverify.sym
+Written successfully: ./batchverify_cpp/batchverify.cpp and ./batchverify_cpp/batchverify.dat
+Written successfully: ./batchverify_cpp/main.cpp, circom.hpp, calcwit.hpp, calcwit.cpp, fr.hpp, fr.cpp, fr.asm and Makefile
+Written successfully: ./batchverify_js/batchverify.wasm
+Everything went okay
+2445.95user 499.32system 38:40.46elapsed 126%CPU (0avgtext+0avgdata 54728232maxresident)k
+1696inputs+22948600outputs (19major+81988163minor)pagefaults 0swaps
 ```
+
