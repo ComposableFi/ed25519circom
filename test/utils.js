@@ -232,6 +232,65 @@ function bytesToHex(bytes) {
 }
 
 // generate input.json
+function get_input2(msg, sigs, public_keys) {
+  let A = [];
+  let R8 = [];
+  let S = [];
+  let PointA = [];
+  let PointR = [];
+  let bitsMsgs = [];
+  let sha256A = crypto.createHash("sha256");
+
+  for (let i = 0; i < sigs.length; i++) {
+    let bitsMsg = msg[i];
+    bitsMsgs.push(bitsMsg);
+    let sig = sigs[i];
+    let pub_key = public_keys[i];
+    const pubXCoordinate = BigInt("0x" + bytesToHex(pub_key), 16);
+    let pointA = point_decompress(pubXCoordinate);
+    const sigXCoordinate = BigInt("0x" + bytesToHex(sig.slice(0, 32)), 16);
+    let pointR = point_decompress(sigXCoordinate);
+
+    let chunkA = [];
+    let chunkR = [];
+    for (let i = 0; i < 4; i++) {
+      chunkA.push(chunkBigInt(pointA[i], BigInt(2 ** 85)));
+      chunkR.push(chunkBigInt(pointR[i], BigInt(2 ** 85)));
+    }
+    for (let i = 0; i < 4; i++) {
+      pad(chunkA[i], 3);
+      pad(chunkR[i], 3);
+    }
+    sha256A = sha256A.update(pub_key);
+    let bitsA = buffer2bits(pub_key);
+    let bitsR8 = buffer2bits(sig.slice(0, 32));
+    let bitsS = buffer2bits(sig.slice(32)).slice(0, 255);
+    A.push(bitsA);
+    R8.push(bitsR8);
+    S.push(bitsS);
+    PointA.push(chunkA);
+    PointR.push(chunkR);
+  }
+  sha256A = sha256A.digest();
+  sha256A = [
+    BigInt("0x" + sha256A.slice(0, 16).reverse().toString("hex")),
+    BigInt("0x" + sha256A.slice(16).reverse().toString("hex")),
+  ];
+  let input = {
+    bitsMsg: bitsMsgs,
+    A: A,
+    R8: R8,
+    bitsS: S,
+    PointA: PointA,
+    PointR: PointR,
+    sha256A,
+  };
+
+  // console.log('input json:', input)
+  return input;
+}
+
+// generate input.json
 function get_input(msg, sigs, public_keys) {
   let A = [];
   let R8 = [];
@@ -308,6 +367,36 @@ function get_input_data(n) {
 
     // Sign the data with the private key
     const signature = nacl.sign.detached(msg, keyPair.secretKey);
+    sigs.push(signature);
+  }
+
+  return {
+    msgs,
+    sigs,
+    public_keys,
+  };
+}
+
+function get_input_data_by_msgs(inputs) {
+  const msgs = [];
+  const sigs = [];
+  const public_keys = [];
+  const n = inputs.length;
+  if (n < 1) {
+    n = 1;
+  }
+  for (let i = 0; i < n; i++) {
+    // Generate a key pair
+    const keyPair = nacl.sign.keyPair();
+    public_keys.push(keyPair.publicKey);
+
+    // let msg = BigInt(i + 10000);
+    // msg = bigIntToLEBuffer(msg);
+    let msg = binaryStringToArray(text2Binary(inputs[i].toString()));
+    msgs.push(msg);
+
+    // Sign the data with the private key
+    const signature = nacl.sign.detached(new Uint8Array(msg), keyPair.secretKey);
     sigs.push(signature);
   }
 
@@ -536,6 +625,18 @@ function bits2Num(bitsArary) {
   return lc1;
 }
 
+function text2Binary(input) {
+  let binaryResult = "";
+  for (let char of input) {
+    if (isNaN(Number(char, 10))) {
+      binaryResult += char.charCodeAt().toString(2).padStart(8, 0);
+    } else {
+      binaryResult += parseInt(char).toString(2).padStart(8, 0);
+    }
+  }
+  return binaryResult;
+}
+
 module.exports = {
   buffer2bits,
   convertToEvenLength,
@@ -561,5 +662,8 @@ module.exports = {
   hexToBinary,
   binaryStringToArray,
   getBinaryString2,
-  bits2Num
+  bits2Num,
+  text2Binary,
+  get_input_data_by_msgs,
+  get_input2
 };

@@ -42,11 +42,12 @@ template BatchVerify(n, m) {
   }
 
   // verify sha256 of the message
-  // msg -> 16 bits
+  // msg -> 16 bits -> 896 bits
   // S -> 255 bits + extra 1 bit
-  // PointA -> 88 bits * 12
-  // PointR -> 88 bits * 12
-  component sha256 = Sha256(m * 2384);
+  // PointA -> 88 bits * 12 = 1056 bits
+  // PointR -> 88 bits * 12 = 1056 bits
+  // component sha256 = Sha256(m * 2384);
+  component sha256 = Sha256(m * 3264);
   var count = 0;
   for (i=0; i<m; i++) {
     for (j=0; j<n; j++) {
@@ -154,7 +155,7 @@ template BatchVerify(n, m) {
 // n = 16, m = 4 in this example
 // component main {public [msg, S, PointA, PointR]} = BatchVerify(16, 4);
 // component main {public [msg, S]} = Ed25519Verifier(16);
-component main {public [hash]} = BatchVerify(16, 4);
+component main {public [hash]} = BatchVerify(896, 4);
 
 
 

@@ -14,10 +14,18 @@ describe("Batch Verification test", () => {
       );
 
       // get input data
-      const { msgs, sigs, public_keys } = utils.get_input_data(4);
+      // const { msgs, sigs, public_keys } = utils.get_input_data(4);
+      const inputMsgs = [
+        "a".repeat(112),
+        "a".repeat(110) + "b".repeat(2),
+        "a".repeat(108) + "b".repeat(4),
+        "a".repeat(106) + "b".repeat(6),
+      ];
+      const { msgs, sigs, public_keys } =
+        utils.get_input_data_by_msgs(inputMsgs);
 
       // get input json
-      const { bitsMsg, bitsS, PointA, PointR } = utils.get_input(
+      const { bitsMsg, bitsS, PointA, PointR } = utils.get_input2(
         msgs,
         sigs,
         public_keys
@@ -47,7 +55,6 @@ describe("Batch Verification test", () => {
       let sha256Input = "";
       for (let i = 0; i < binaryString.length; i += 4) {
         const temp = binaryString.slice(i, i + 4);
-        // console.log(`temp: ${temp}`)
         const hexResult = utils.binaryToHex(temp);
         sha256Input += hexResult;
       }
@@ -72,7 +79,7 @@ describe("Batch Verification test", () => {
       writeFileSync(`./batchinput.json`, JSON.stringify(inputJson, null, 2));
 
       const witness = await cir.calculateWitness(inputJson, true);
-      // console.log("witness:", witness);
+      console.log("witness:", witness);
 
       // assert.ok(witness[3] === 0n);
     });
