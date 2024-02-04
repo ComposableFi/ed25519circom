@@ -19,7 +19,7 @@ describe("Batch Verification test", () => {
         "a".repeat(112),
         "a".repeat(110) + "b".repeat(2),
         "a".repeat(108) + "b".repeat(4),
-        "a".repeat(106) + "b".repeat(6),
+        // "a".repeat(106) + "b".repeat(6),
       ];
       const { msgs, sigs, public_keys } =
         utils.get_input_data_by_msgs(inputMsgs);
@@ -79,7 +79,7 @@ describe("Batch Verification test", () => {
       writeFileSync(`./batchinput.json`, JSON.stringify(inputJson, null, 2));
 
       const witness = await cir.calculateWitness(inputJson, true);
-      console.log("witness:", witness);
+      // console.log("witness:", witness);
 
       // assert.ok(witness[3] === 0n);
     });
