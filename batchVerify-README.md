@@ -84,6 +84,14 @@ snarkjs powersoftau prepare phase2 pot23_0001.ptau pot23_final.ptau -v
 
 Next, we generate a `.zkey` file that will contain the proving and verification keys together with all phase 2 contributions. Execute the following command to start a new zkey:
 
+Firstly, Increase kernel memory map per process
+
+```bash=
+sysctl -w vm.max_map_count=<size>
+
+The default value is 65530 and a 10x increase seemed to work.
+```
+
 ```bash=
 snarkjs groth16 setup batchverify.r1cs pot23_final.ptau batchverify_0000.zkey
 ```
