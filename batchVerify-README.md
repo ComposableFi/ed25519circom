@@ -84,7 +84,7 @@ snarkjs powersoftau prepare phase2 pot23_0001.ptau pot23_final.ptau -v
 
 Next, we generate a `.zkey` file that will contain the proving and verification keys together with all phase 2 contributions. Execute the following command to start a new zkey:
 
-Firstly, Increase kernel memory map per process
+Firstly, [Increase kernel memory map per process](https://github.com/iden3/snarkjs/issues/397)
 
 ```bash=
 sysctl -w vm.max_map_count=<size>
@@ -168,7 +168,7 @@ snarkjs generatecall
 You can get something like the following in return:
 
 ```json=
-["0x16fc0be1fa40b212a95e7a6e372431555dcff2ff89b6ccaef24ca991b7369005", "0x024750c69012337db26ccfb19d80bf260296e78fed90e4604aaa47db8b7adbb1"],[["0x0d1d576dfe3ed21672450cea97665518d867cc7e6bea740ca3fec1ca3e4f5dc3", "0x0a475e6fec24e23ef49e906b92922749d9de312b8d8fdedba6d3c61210d2d4f1"],["0x287ffb87f57be9339c6e4999e651d2fe00390839f216454941e8763709d8e97d", "0x096c45858988f5331549afb86971625be5b90db60fdce93a52f9586e58aa684d"]],["0x24721ce05efabf0950ee5fd69f0abc23fa5500fc22a23e8f6872591b28cbe495", "0x2fc9ee99132f523e463fba8a9a4ad6b4edd90504268ab9ae94ddf56542ce45f7"],["0x0000000000000000000000000000000000000000000000000000000000000000","0x00000000000000000000000000000000f2ea3e85d27e1196d2cce5e341732faa","0x0000000000000000000000000000000059febfd42604916359ad5584ac61db77"]
+["0x12539e2d1770774ede13b354db7a8588f789ec1bad9234127028f6e2d5f56bad", "0x120babea6302367493c17d281012e35f29cbf3143d4391a4bb1a4d6da7e4db5f"],[["0x300f42b7bf5c8c6e72d7ee86b2261cd68ec1aa3905b3ab80785574c2b11f3005", "0x16d09cd1a7a476118e88d550897b4a06db8373d02c9f6989fb75674b8105567f"],["0x303a55550fa9c7aeb83d1258e22ffe0aaac936f366a6939a632a50c349b60840", "0x0ea5ab33a9406aea4362e36e06401cf783a703c81bf5db78eac042838fcadc79"]],["0x221a1c6d962348ec05ebbbbbae55f6881ef883b3be2dd9767e3b57d4117f48b9", "0x24eea0a04594208f396927191e4b5dbb89211972352a2972b9938bed014bb849"],["0x0000000000000000000000000000000000000000000000000000000000000000","0x000000000000000000000000000000007e37b89f21d8dfc97ee79a335b6b0365","0x0000000000000000000000000000000072f87c95e8bb99df18c75e7b2057a6b3"]
 ```
 
 Cut and paste the output of the command to the parameters field of the `verifyProof` method in Remix. If everything works fine, this method should return `TRUE`. You can try to change just a single bit of the parameters, and you will see that the result is verifiable `FALSE`.
