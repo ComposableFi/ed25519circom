@@ -36,7 +36,11 @@ npm install
 Enter the `circuits` directory, we can compile the circuit with the following command:
 
 ```bash=
+Compiles the circuit to wasm and c:
 circom batchverify.circom --r1cs --wasm --sym --c
+
+Compiles the circuit only to c:
+circom batchverify.circom --r1cs --sym --c
 ```
 
 With these options we generate three types of files:
@@ -54,6 +58,16 @@ Enter in the directory `batchverify_js`, add the input in a file `batchinput.jso
 
 ```bash=
 node generate_witness.js batchverify.wasm batchinput.json witness.wtns
+```
+
+#### 2.3.1. Computing the witness with C++:
+
+For C++, on Ubuntu one needs the following apt packages: build-essential libgmp-dev libsodium-dev nasm nlohmann-json3-dev
+
+cd `batchverify_cpp`
+
+```bash=
+./batchverify batchinput.json witness.wtns
 ```
 
 ### 2.4. Proving circuits
@@ -118,6 +132,8 @@ Once the witness is computed and the trusted setup is already executed, we can *
 use snarkjs:
 snarkjs groth16 prove batchverify_0001.zkey ./batchverify_js/witness.wtns proof.json public.json
 ```
+
+Notice: If you use `c`` to generate witness, you need to replace `batchverify_js` with `batchverify_cpp`.
 
 This command generates a [Groth16](https://eprint.iacr.org/2016/260) proof and outputs two files:
 
