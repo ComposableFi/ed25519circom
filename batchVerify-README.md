@@ -67,6 +67,8 @@ For C++, on Ubuntu one needs the following apt packages: build-essential libgmp-
 cd `batchverify_cpp`
 
 ```bash=
+make
+
 ./batchverify batchinput.json witness.wtns
 ```
 
