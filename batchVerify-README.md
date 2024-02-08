@@ -112,7 +112,7 @@ The default value is 65530 and a 10x increase seemed to work.
 snarkjs groth16 setup batchverify.r1cs pot23_final.ptau batchverify_0000.zkey
 ```
 
-**Notice:** Run `export NODE_OPTIONS=--max-old-space-size=81920` to Fix **JavaScript Heap Out of Memory Error**
+**Notice:** Run `export NODE_OPTIONS=--max-old-space-size=204800` to Fix **JavaScript Heap Out of Memory Error**
 
 Contribute to the phase 2 of the ceremony:
 
@@ -135,7 +135,7 @@ use snarkjs:
 snarkjs groth16 prove batchverify_0001.zkey ./batchverify_js/witness.wtns proof.json public.json
 ```
 
-Notice: If you use `c`` to generate witness, you need to replace `batchverify_js` with `batchverify_cpp`.
+Notice: If you use `C++` to generate witness, you need to replace `batchverify_js` with `batchverify_cpp`.
 
 This command generates a [Groth16](https://eprint.iacr.org/2016/260) proof and outputs two files:
 
@@ -151,6 +151,9 @@ So you can replace snarkjs command by this one:
 
 example:
 ./package/bin/prover batchverify_0001.zkey ./batchverify_js/witness.wtns proof.json public.json
+
+// batchverify_cpp
+../../../rapidsnark/package/bin/prover batchverify_0001.zkey ./batchverify_cpp/witness.wtns proof.json public.json
 ```
 
 #### 2.4.4. Verifying a Proof
