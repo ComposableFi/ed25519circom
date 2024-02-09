@@ -57,9 +57,19 @@ template ModSub() {
   // Input signals representing the operands for subtraction
   signal input a;
   signal input b;
+
   // Assert that each input value is within the specified range
-  assert(a >= 0 && a < (1 << 85));
-  assert(b >= 0 && b < (1 << 85));
+  component lta;
+  component ltb;
+
+  lta = LessThanPower(85);
+  lta.in <== a;
+  lta.out === 1;
+
+  ltb = LessThanPower(85);
+  ltb.in <== b;
+  ltb.out === 1;
+
   // An output signal representing the result of the modular subtraction
   signal output out;
   // An output signal indicating whether a borrow occurred during the subtraction
