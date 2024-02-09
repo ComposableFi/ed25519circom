@@ -1,8 +1,8 @@
 pragma circom 2.0.0;
 
-// Computes `out := in[0] + in[1]`.
-// The inputs will be constrained to be only bits and have `nBits` length, and the output will
-// contain an additional add carry bit, resulting in `nBits+1`
+// Computes `out := in[0] + in[1]`. The inputs will be constrained to be only
+// bits and have `nBits` length, and the output will contain an additional add
+// carry bit, resulting in `nBits+1`
 template BinAdd(nBits){
     // Ensure nBits is a non-negative integer
     assert(nBits > 0);
@@ -35,9 +35,16 @@ template BinAdd(nBits){
     out[nBits] <== addking[nBits-1].carry_out;
 }
 
-// Performs a full addition of the bits.
-// This template is of private scope and is callable only from `BinAdd`; hence, the carry bits
-// are guaranteed to be boolean, as the domain and counter-domain of this function is only boolean
+// Performs a full addition of the bits. This template is of private scope and
+// is callable only from `BinAdd`; hence, the carry bits are guaranteed to be
+// boolean, as the domain and counter-domain of this function is only boolean.
+//
+// The `carry` signal input is exclusively utilized within the internal workings
+// of `fulladder`, which is the sole component of the `BinAdd` circuit. Since the
+// codomain of a `fulladder` is boolean, there's no necessity to impose further
+// restrictions on its domain or input. This is due to the fact that the `carry`
+// signal is merely the result of the initial `BinAdd` input's internal processing
+// within the `fulladder`.
 template fulladder() {
     // Define boolean input signals
     signal input bit1;
