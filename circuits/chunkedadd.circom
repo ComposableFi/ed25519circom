@@ -139,6 +139,7 @@ template ChunkedAdderIrregular(m, n, base){
 
     component lt3[m + 1];
     component lt4[m + 1];
+    component lt5[m + 1];
 
     // Perform addition and carry propagation
     for (var i = 0; i < m; i++){
@@ -150,11 +151,15 @@ template ChunkedAdderIrregular(m, n, base){
         // assert the carry is computed correctly
         psum[i] + carry[i] === carry[i + 1] * power + sum[i];
 
-        // sum[i] is guaranteed to be below 2^base as it is the modulus of power (2^base)
         // check for carry
         lt4[i] = LessThanPower(85);
         lt4[i].in <== carry[i + 1];
         lt4[i].out === 1;
+
+        // check for sum
+        lt5[i] = LessThanPower(85);
+        lt5[i].in <== sum[i];
+        lt5[i].out === 1;
     }
 
     // The last output is the final carry
