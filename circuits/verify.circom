@@ -10,7 +10,7 @@ include "../node_modules/circomlib/circuits/comparators.circom";
 include "../node_modules/circomlib/circuits/gates.circom";
 
 // Ed25519 signature verification template.
-// - n : length of message (bytes).
+// - n : length of message (bits).
 template Ed25519Verifier(n) {
   // Ensure n is a multiple of 8
   assert(n % 8 == 0);
@@ -36,9 +36,9 @@ template Ed25519Verifier(n) {
   var i;
   var j;
 
-  // Ensure that the msg input contains valid binary data (bytes)
+  // Ensure that the msg input contains valid bits data
   for (i = 0; i < n; i++) {
-    assert(msg[i] >= 0 && msg[i] <= 255);
+    msg[i] * (msg[i] - 1) === 0;
   }
 
   component compressA = PointCompress();
