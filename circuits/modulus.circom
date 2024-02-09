@@ -442,9 +442,12 @@ template ModulusAgainst2PChunked51() {
   var p[4] = [38685626227668133590597613, 38685626227668133590597631, 38685626227668133590597631, 0];
   var base = 85;
 
- // Validate the input chunks: each chunk should be non-negative and less than the base
+  // Validate the input chunks: each chunk should be less than the base
+  component ltin[4];
   for (i = 0; i < 4; i++) {
-    assert(in[i] >= 0);
+    ltin[i] = LessThanPower(base);
+    ltin[i].in <== in[i];
+    ltin[i].out === 1;
   }
 
   // Component for chunked subtraction
