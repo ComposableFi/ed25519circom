@@ -82,10 +82,22 @@ template ModSubThree() {
   signal input c;
 
   // Assert that each input value is within the specified range
-  assert(a - b - c + (1 << 85) >= 0);
-  assert(a >= 0 && a < (1 << 85));
-  assert(b >= 0 && b < (1 << 85));
-  assert(c >= 0 && c < (1 << 85));
+
+  component lta;
+  component ltb;
+  component ltc;
+
+  lta = LessThanPower(85);
+  lta.in <== a;
+  lta.out === 1;
+
+  ltb = LessThanPower(85);
+  ltb.in <== b;
+  ltb.out === 1;
+
+  ltc = LessThanPower(85);
+  ltc.in <== c;
+  ltc.out === 1;
 
   // Output signals for the result and borrow detection
   signal output out;
