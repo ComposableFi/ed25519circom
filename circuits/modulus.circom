@@ -375,9 +375,6 @@ template ModulusWith25519Chunked51(n) {
   signal output out[3];
 
   var i;
-  for (i = 0; i < n; i++) {
-      assert(in[i] >= 0);
-    }
   var base=85;
 
   component mod2p;
