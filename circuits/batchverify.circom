@@ -47,7 +47,7 @@ template BatchVerify(n, m) {
       }
       for (j=0; j<255; j++) {
         // Ensure that the S input is boolean
-        assert(S[i][j] == 0 || S[i][j] == 1);
+        S[i][j] * (S[i][j] - 1) === 0;
         verifiers[i].S[j] <== S[i][j];
       }
 
