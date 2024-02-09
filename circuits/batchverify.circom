@@ -28,10 +28,10 @@ template BatchVerify(n, m) {
   var j;
   var k;
 
-  // Ensure that the msg input contains valid binary data (bytes)
+  // Ensure that the msg input contains valid binary, boolean data
   for (i = 0; i < m; i++) {
     for (j = 0; j < n; j++) {
-      assert(msg[i][j] >= 0 && msg[i][j] <= 255);
+      msg[i][j] * (msg[i][j] - 1) === 0;
     }
   }
 
