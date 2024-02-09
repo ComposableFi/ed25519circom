@@ -11,8 +11,13 @@ template BigModInv() {
   signal input in[3];
   // Define output signal representing the result of the modular inversion
   signal output out[3];
+
   // Check if input values are non-negative and within a valid range
   for (var i = 0; i < 3; i++) {
+    // this assertion is applied off-circuit to enhance test robustness. the
+    // output signal is constrained to fall within the designated field since
+    // the modulo multiplication ensures the anticipated relationship is
+    // maintained.
     assert(in[i] >= 0);
   }
 
