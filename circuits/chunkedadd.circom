@@ -58,7 +58,8 @@ template ChunkedAdd(m, n){
   signal nextCarries[m];
   signal temp[m];
   signal currentSums[m];
-  signal currentSumsLt[m];
+
+  component currentSumsLt[m];
 
   // Perform the addition and carry propagation
   // reference:
@@ -75,10 +76,10 @@ template ChunkedAdd(m, n){
     out[i] <== divisions[i];
 
     // Calculate the next carry by dividing the sum by the base (e.g., binary)
-    nextCarries[i] <-- currentSum \ power;
+    nextCarries[i] <-- currentSums[i] \ power;
     carry[i + 1] <==  nextCarries[i];
 
-    currentSum === carry[i + 1] * power + out[i];
+    currentSums[i] === carry[i + 1] * power + out[i];
   }
 
   // Continue carry propagation for the remaining outputs

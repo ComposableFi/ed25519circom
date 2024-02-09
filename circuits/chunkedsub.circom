@@ -6,11 +6,20 @@ template ChunkedSub(k) {
   // Define arrays of length k representing the operands for subtraction
   signal input a[k];
   signal input b[k];
+
+  component lta[k];
+  component ltb[k];
+
    // Assert that each input value is within the specified range
    // Range check for input signals a[k] and b[k]
   for (var i = 0; i < k; i++) {
-    assert(a[i] >= 0 && a[i] < (1 << 85));
-    assert(b[i] >= 0 && b[i] < (1 << 85));
+    lta[i] = LessThanPower(85);
+    lta[i].in <== a[i];
+    lta[i].out === 1;
+
+    ltb[i] = LessThanPower(85);
+    ltb[i].in <== b[i];
+    ltb[i].out === 1;
   }
 
   // Define an array of length k representing the result of the subtraction
