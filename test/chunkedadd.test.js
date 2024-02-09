@@ -4,7 +4,7 @@ const wasmTester = require('circom_tester').wasm;
 const { default: fc } = require('fast-check');
 const utils = require('./utils');
 
-describe('base 51 addition test', () => {
+describe('base 85 addition test', () => {
   describe('when performing chuncked addition on three 200 bits numbers', () => {
     it('should add them correctly', async () => {
       const cir = wasmTester(path.join(__dirname, 'circuits', 'chunkedadd.circom'));
@@ -17,7 +17,7 @@ describe('base 51 addition test', () => {
 
       const witness = await (await cir).calculateWitness({ in: [chunk1, chunk2, chunk3] }, true);
       const expected = utils.chunkBigInt(a + b + c);
-      assert.ok(witness.slice(1, 5).every((u, i) => u === expected[i]));
+      assert.ok(witness.slice(1, 4).every((u, i) => u === expected[i]));
     });
   });
   describe('when performing chunked addition on four randomly genrated 200 bits numbers', () => {

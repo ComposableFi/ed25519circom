@@ -59,7 +59,7 @@ function bitsToBigInt (arr) {
 }
 
 // This function will convert a bigInt into the chucks of Integers
-function chunkBigInt (n, mod = BigInt(2 ** 51)) {
+function chunkBigInt (n, mod = BigInt(2 ** 85)) {
 	if (!n) return [0];
 	let arr = [];
 	while (n) {

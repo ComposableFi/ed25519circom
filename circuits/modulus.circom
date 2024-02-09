@@ -414,7 +414,7 @@ template ModulusWith25519Chunked51(n) {
       mod.in[i] <== mul.out[i];
     }
 
-    adder = ChunkedAdd(3, 2, base);
+    adder = ChunkedAdd(3, 2);
     for (i = 0; i < 3; i++) {
       adder.in[0][i] <== mod2p.out[i];
       adder.in[1][i] <== mod.out[i];

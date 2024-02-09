@@ -70,10 +70,10 @@ template PointAdd(){
     }
 
     // Define components for chunked additions
-    component e_add = ChunkedAdd(6,2,base);
+    component e_add = ChunkedAdd(6,2);
     component f_add = ChunkedAdderIrregular(9,6,base);
     component g_add = ChunkedAdderIrregular(9,6,base);
-    component h_add = ChunkedAdd(6,2,base);
+    component h_add = ChunkedAdd(6,2);
     
     // Connect inputs for chunked additions
     for(i=0;i<6;i++){
