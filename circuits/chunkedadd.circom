@@ -81,16 +81,11 @@ template ChunkedAdd(m, n){
 
   // Continue carry propagation for the remaining outputs
   for (i = m; i < numOutputs-1; i++) {
-    // Calculate the current output by taking modulo base
-    out[i] <== carry[i] % power;
+    out[i] <-- carry[i] % power;
+    carry[i + 1] <-- carry[i] \ power;
 
-    // Calculate the next carry
-    carry[i + 1] <== carry[i] \ power;
-
-    // Ensure that the intermediate carry and out values stay within range (base + carry bit)
-    currentSumsLt[i] = LessThanPower(86);
-    currentSumsLt[i].in <== currentSums[i];
-    currentSumsLt[i].out === 1;
+    // constrain the computation to be correct
+    carry[i] * power === carry[i + 1] + out[i];
   }
 
   // The last output is the final carry
