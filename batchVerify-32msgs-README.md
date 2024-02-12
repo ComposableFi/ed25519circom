@@ -211,24 +211,25 @@ In your JSON file, you'll structure the input data like this:
 
 ### 2. Circuit information
 
-#### 2.1. `4 message` - with `hash[2]` as public input
+#### 2.1. `32 message` - with `hash[2]` as public input
 
 ```bash=
 template instances: 317
-non-linear constraints: 7391154
+non-linear constraints: 63200425
 linear constraints: 0
 public inputs: 2
-private inputs: 1180 (1108 belong to witness)
+private inputs: 37600 (37024 belong to witness)
 public outputs: 1
-wires: 19066867
-labels: 91470503
+wires: 156605202
+labels: 759204879
 Written successfully: ./batchverify.r1cs
 Written successfully: ./batchverify.sym
 Written successfully: ./batchverify_cpp/batchverify.cpp and ./batchverify_cpp/batchverify.dat
 Written successfully: ./batchverify_cpp/main.cpp, circom.hpp, calcwit.hpp, calcwit.cpp, fr.hpp, fr.cpp, fr.asm and Makefile
-Written successfully: ./batchverify_js/batchverify.wasm
 Everything went okay
-2445.95user 499.32system 38:40.46elapsed 126%CPU (0avgtext+0avgdata 54728232maxresident)k
-1696inputs+22948600outputs (19major+81988163minor)pagefaults 0swaps
+
+real    161m33.945s
+user    182m49.218s
+sys     278m44.009s
 ```
 
