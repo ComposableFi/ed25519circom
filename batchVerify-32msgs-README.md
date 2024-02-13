@@ -233,3 +233,13 @@ user    182m49.218s
 sys     278m44.009s
 ```
 
+### 3. Create batch input
+
+```javascript=
+// 1. modify your input messages in test/createBatchInput.js
+let inputMsgs = ["a".repeat(112)];
+
+// 2. run script
+node test/createBatchInput.js
+```
+

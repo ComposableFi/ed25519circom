@@ -390,8 +390,6 @@ function get_input_data_by_msgs(inputs) {
     const keyPair = nacl.sign.keyPair();
     public_keys.push(keyPair.publicKey);
 
-    // let msg = BigInt(i + 10000);
-    // msg = bigIntToLEBuffer(msg);
     let msg = binaryStringToArray(text2Binary(inputs[i].toString()));
     msgs.push(msg);
 
