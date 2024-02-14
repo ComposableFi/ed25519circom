@@ -6,7 +6,19 @@ const { writeFileSync } = require("fs");
 
 function main() {
   // Note: Please modify your input messages here
-  let inputMsgs = ["a".repeat(112)];
+  let inputMsgs = [
+    "a".repeat(112),
+    "a".repeat(110) + "b".repeat(2),
+    "a".repeat(108) + "b".repeat(4),
+    "a".repeat(106) + "b".repeat(6),
+    "a".repeat(106) + "c".repeat(6),
+    "a".repeat(106) + "d".repeat(6),
+    "a".repeat(106) + "e".repeat(6),
+    "a".repeat(106) + "f".repeat(6),
+  ];
+  for (let i=0; i<24; i++) {
+    inputMsgs.push("a".repeat(106) + "g".repeat(6));
+  }
 
   const { msgs, sigs, public_keys } = utils.get_input_data_by_msgs(inputMsgs);
 
