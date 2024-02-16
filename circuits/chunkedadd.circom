@@ -2,27 +2,28 @@ pragma circom 2.0.0;
 
 include "./range.circom";
 
-// Template for Chunked Adder for chunks of 85 bits m: Chunks count
+// Template for Chunked Adder for chunks of 85 bits
+// m: Chunks count
 //
 // For a chunked add of 3x85 bits chunks
 //
 // 1. Witness input
 //
-// a. a := [m, n, o]
-// b. b := [p, q, r]
+// a. a := [α, β, γ]
+// b. b := [δ, ε, ϝ]
 //
 // 2. Computed witnesses
 //
 // a. carry := [
 //      0,
-//      (m + p) / 2^85,
-//      (n + q + (m + p) / 2^85) / 2^85,
-//      (o + r + (n + q + (m + p) / 2^85) / 2^85) / 2^85
+//      (α + δ) / 2^85,
+//      (β + ε + (α + δ) / 2^85) / 2^85,
+//      (γ + ϝ + (β + ε + (α + δ) / 2^85) / 2^85) / 2^85
 //    ]
 // b. out := [
-//      (m + p) % 2^85,
-//      (n + q + carry[1]) % 2^85,
-//      (o + r + carry[2]) % 2^85
+//      (α + δ) % 2^85,
+//      (β + ε + carry[1]) % 2^85,
+//      (γ + ϝ + carry[2]) % 2^85
 //    ]
 //
 // 3. Constraints
