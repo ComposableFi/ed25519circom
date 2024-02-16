@@ -1,82 +1,84 @@
 pragma circom 2.0.0;
 
-include "./lt.circom";
+include "./range.circom";
 
-// Template for Chunked Adder
-// m: Number of bits in each input
-// n: Number of inputs
-template ChunkedAdd(m, n){
-  assert(n >= 0 && m >= n);
+// Template for Chunked Adder for chunks of 85 bits
+// m: Chunks count
+//
+// For a chunked add of 3x85 bits chunks
+//
+// 1. Witness input
+//
+// a. a := [m, n, o]
+// b. b := [p, q, r]
+//
+// 2. Computed witnesses
+//
+// a. carry := [0, (m + p) / 2^85, (n + q + (m + p) / 2^85) / 2^85, (o + r + (n + q + (m + p) / 2^85) / 2^85) / 2^85]
+// b. out := [(m + p) % 2^85, (n + q + carry[1]) % 2^85, (o + r + carry[2]) % 2^85]
+//
+// 3. Constraints
+//
+// a. for i, a[i] < 2^85 && b[i] < 2^85
+// b. for i, carry[i] is boolean
+// c. for i, out[i] < 2^85
+// d. for i, a[i] + b[i] + carry[i] === carry[i + 1] * 2^85 + out[i]
+//
+// - Constraint `3.a` will assert that all inputs are in range
+// - Constraint `3.b` will enforce the property that addition can only generate booleans as carry
+// - Constraint `3.c` will enforce that `out` is in range
+// - Constraint `3.d` will satisfy the chunk addition equation. Note that illegal overflow isn't possible since the carry is boolean and all arguments are in range.
+// - The output will contain an additional element reserved for the carry, if applicable
+template ChunkedAdd(m){
+  assert(m > 0);
 
   // Calculate the total number of outputs based on inputs
+  var n = 2;
   var numOutputs = calculateNumOutputs(m, n, 85);
   var i;
   var j;
   var power =  2 ** 85;
 
-  // Define input signal for a 2D array of size [n][m]
-  signal input in[n][m];
-  // Define partial sum signals for each column (m bits each)
-  signal psum[m];
+  // Define input signal
+  signal input a[m];
+  // Define input signal
+  signal input b[m];
   // Define carry signals for each output
   signal carry[numOutputs];
   // Define output signals (numOutputs bits)
   signal output out[numOutputs];
 
-  // Create an array of LessThanPower components for each input bit
+  // Create an array of IsInRange components for each input bit
   component lt1[n][m];
+  component lt2[numOutputs];
 
-  for(i = 0; i < n; i++) {
-    for (j = 0; j < m; j++) {
-      // Connect each input bit to a LessThanPower component
-      lt1[i][j] = LessThanPower(85);
-      lt1[i][j].in <== in[i][j];
-      // Ensure the output of each LessThanPower component is 1
-      lt1[i][j].out === 1;
-    }
-  }
+  for (j = 0; j < m; j++) {
+    lt1[0][j] = IsInRange(85);
+    lt1[0][j].in <== a[j];
+    lt1[0][j].out === 1;
 
-  var acc;
-  // Calculate the partial sums for each column (m bits)
-  for (j = 0; j < m; j++){
-    acc = 0;
-
-    for (i = 0; i < n; i++) {
-      // Accumulate the input bits column-wise
-      acc += in[i][j];
-    }
-
-    // Store the partial sum in the psum array
-    psum[j] <== acc;
+    lt1[1][j] = IsInRange(85);
+    lt1[1][j].in <== b[j];
+    lt1[1][j].out === 1;
   }
 
   // Initialize the first carry as 0
-
   carry[0] <== 0;
-
-  signal nextCarries[m];
-  signal temp[m];
-  signal currentSums[m];
-
-  component currentSumsLt[m];
 
   // Perform the addition and carry propagation
   // reference:
   // https://docs.circom.io/circom-language/basic-operators/#examples-using-operators-from-the-circom-library
 
   for (i = 0; i < m; i++){
-    // Calculate the current output by adding the partial sum and carry
-    currentSums[i] <== psum[i] + carry[i];
-    out[i] <-- currentSums[i] % power; // modulo base, remainder
-    temp[i] <-- out[i] \ power; // divide by base, quotient
+    out[i] <-- (a[i] + b[i] + carry[i]) % power;
+    carry[i + 1] <-- (a[i] + b[i] + carry[i]) \ power;
 
-    out[i] === temp[i] * power + out[i]; // ensure that the division is correct
+    lt2[i] = IsInRange(85);
+    lt2[i].in <== out[i];
+    lt2[i].out === 1;
 
-    // Calculate the next carry by dividing the sum by the base (e.g., binary)
-    nextCarries[i] <-- currentSums[i] \ power;
-    carry[i + 1] <==  nextCarries[i];
-
-    currentSums[i] === carry[i + 1] * power + out[i];
+    carry[i + 1] * (carry[i + 1] - 1) === 0;
+    a[i] + b[i] + carry[i] === carry[i + 1] * power + out[i];
   }
 
   // Continue carry propagation for the remaining outputs
@@ -84,22 +86,17 @@ template ChunkedAdd(m, n){
     out[i] <-- carry[i] % power;
     carry[i + 1] <-- carry[i] \ power;
 
+    lt2[i] = IsInRange(85);
+    lt2[i].in <== out[i];
+    lt2[i].out === 1;
+
     // constrain the computation to be correct
+    carry[i + 1] * (carry[i + 1] - 1) === 0;
     carry[i] * power === carry[i + 1] + out[i];
   }
 
   // The last output is the final carry
   out[numOutputs-1] <== carry[numOutputs-1];
-
-  // Create an array of LessThanPower components for each output bit
-  component lt2[numOutputs];
-  for(i = 0; i < numOutputs; i++) {
-    // Connect each output bit to a LessThanPower component
-    lt2[i] = LessThanPower(85);
-    lt2[i].in <== out[i];
-    // Ensure that each output bit times its LessThanPower component's output is the same as the output itself
-    out[i] * lt2[i].out === out[i];
-  }
 }
 
 // Template for Chunked Adder with Irregular Input Sizes
@@ -152,12 +149,12 @@ template ChunkedAdderIrregular(m, n, base){
         psum[i] + carry[i] === carry[i + 1] * power + sum[i];
 
         // check for carry
-        lt4[i] = LessThanPower(85);
+        lt4[i] = IsInRange(85);
         lt4[i].in <== carry[i + 1];
         lt4[i].out === 1;
 
         // check for sum
-        lt5[i] = LessThanPower(85);
+        lt5[i] = IsInRange(85);
         lt5[i].in <== sum[i];
         lt5[i].out === 1;
     }
@@ -165,12 +162,12 @@ template ChunkedAdderIrregular(m, n, base){
     // The last output is the final carry
     sum[m] <== carry[m];
 
-    // Create LessThanPower components to assert that the first and last outputs are 1
-    component lt1 = LessThanPower(85);
+    // Create IsInRange components to assert that the first and last outputs are 1
+    component lt1 = IsInRange(85);
     lt1.in <== sum[0];
     lt1.out === 1;
 
-    component lt2 = LessThanPower(85);
+    component lt2 = IsInRange(85);
     lt2.in <== sum[m];
     lt2.out === 1;
 }

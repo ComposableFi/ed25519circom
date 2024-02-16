@@ -3,7 +3,7 @@ pragma circom 2.0.0;
 include "./chunkedmul.circom";
 include "./modulus.circom";
 include "./utils.circom";
-include "./lt.circom";
+include "./range.circom";
 
 // Define the BigModInv template
 template BigModInv() {
@@ -37,7 +37,7 @@ template BigModInv() {
   component lt[3];
   // Perform less-than checks to ensure the result is within a certain range
   for (var i = 0; i < 3; i++) {
-    lt[i] = LessThanPower(85);
+    lt[i] = IsInRange(85);
     // Connect the less-than component inputs
     lt[i].in <== out[i];
     // Ensure the result is within a certain range

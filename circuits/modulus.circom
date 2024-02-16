@@ -6,7 +6,7 @@ include "chunkedmul.circom";
 include "../node_modules/circomlib/circuits/mux1.circom";
 include "chunkedadd.circom";
 include "chunkedsub.circom";
-include "lt.circom";
+include "range.circom";
 
 /*
                     ┌────────────┐
@@ -411,10 +411,10 @@ template ModulusWith25519Chunked51(n) {
       mod.in[i] <== mul.out[i];
     }
 
-    adder = ChunkedAdd(3, 2);
+    adder = ChunkedAdd(3);
     for (i = 0; i < 3; i++) {
-      adder.in[0][i] <== mod2p.out[i];
-      adder.in[1][i] <== mod.out[i];
+      adder.a[i] <== mod2p.out[i];
+      adder.b[i] <== mod.out[i];
     }
 
     mod2pfinal = ModulusAgainst2PChunked51();
@@ -445,7 +445,7 @@ template ModulusAgainst2PChunked51() {
   // Validate the input chunks: each chunk should be less than the base
   component ltin[4];
   for (i = 0; i < 4; i++) {
-    ltin[i] = LessThanPower(base);
+    ltin[i] = IsInRange(base);
     ltin[i].in <== in[i];
     ltin[i].out === 1;
   }

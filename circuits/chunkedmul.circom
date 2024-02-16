@@ -2,7 +2,7 @@ pragma circom 2.0.0;
 
 include "./chunkify.circom";
 include "./binadd.circom";
-include "./lt.circom";
+include "./range.circom";
 
 // Define a template for fast binary multiplication
 template BinMulFast(m, n) {
@@ -117,14 +117,14 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
   // Components for less-than comparisons for input 1 and input 2
   component lt1[m];
   for (i = 0; i < m; i++) {
-    lt1[i] = LessThanPower(85);
+    lt1[i] = IsInRange(85);
     lt1[i].in <== in1[i];
     lt1[i].out === 1;
   }
 
   component lt2[n];
   for (i = 0; i < n; i++) {
-    lt2[i] = LessThanPower(85);
+    lt2[i] = IsInRange(85);
     lt2[i].in <== in2[i];
     lt2[i].out === 1;
   }
@@ -173,7 +173,7 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
 
   // CVF 10
   component ltc;
-  ltc = LessThanPower(85);
+  ltc = IsInRange(85);
   ltc.in <== carry[m+n-1];
   ltc.out === 1;
 
@@ -183,7 +183,7 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
   // Components for less-than comparisons for the output bits
   component lt[m+n];
   for(i = 0; i< m+n; i++) {
-    lt[i] = LessThanPower(85);
+    lt[i] = IsInRange(85);
     lt[i].in <== out[i];
     lt[i].out === 1;
   }

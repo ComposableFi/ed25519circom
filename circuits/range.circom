@@ -5,7 +5,7 @@ include "../node_modules/circomlib/circuits/compconstant.circom";
 
 // Check if `in` is lesser than `2^base`, returning `1` if true; `0` otherwise.
 // The provided `base` argument must be a constant lesser than 255 (bits).
-template LessThanPower(base) {
+template IsInRange(base) {
     assert(base < 255);
 
     signal input in;

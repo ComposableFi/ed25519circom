@@ -1,5 +1,5 @@
 pragma circom 2.0.0;
-include "./lt.circom";
+include "./range.circom";
 // Template for chunked binary subtraction
 // k is assumed to be a positive, non-zero number
 template ChunkedSub(k) {
@@ -13,11 +13,11 @@ template ChunkedSub(k) {
    // Assert that each input value is within the specified range
    // Range check for input signals a[k] and b[k]
   for (var i = 0; i < k; i++) {
-    lta[i] = LessThanPower(85);
+    lta[i] = IsInRange(85);
     lta[i].in <== a[i];
     lta[i].out === 1;
 
-    ltb[i] = LessThanPower(85);
+    ltb[i] = IsInRange(85);
     ltb[i].in <== b[i];
     ltb[i].out === 1;
   }
@@ -62,11 +62,11 @@ template ModSub() {
   component lta;
   component ltb;
 
-  lta = LessThanPower(85);
+  lta = IsInRange(85);
   lta.in <== a;
   lta.out === 1;
 
-  ltb = LessThanPower(85);
+  ltb = IsInRange(85);
   ltb.in <== b;
   ltb.out === 1;
 
@@ -75,7 +75,7 @@ template ModSub() {
   // An output signal indicating whether a borrow occurred during the subtraction
   signal output borrow;
   // Component for performing a less-than comparison
-  component lt = LessThanPower(85);
+  component lt = IsInRange(85);
   // Calculate the subtraction result and connect it to the lt component
   lt.in <== a - b;
   // Calculate the borrow by inverting the lt component's output
@@ -97,15 +97,15 @@ template ModSubThree() {
   component ltb;
   component ltc;
 
-  lta = LessThanPower(85);
+  lta = IsInRange(85);
   lta.in <== a;
   lta.out === 1;
 
-  ltb = LessThanPower(85);
+  ltb = IsInRange(85);
   ltb.in <== b;
   ltb.out === 1;
 
-  ltc = LessThanPower(85);
+  ltc = IsInRange(85);
   ltc.in <== c;
   ltc.out === 1;
 
@@ -114,7 +114,7 @@ template ModSubThree() {
   signal output borrow;
 
   // Component for performing a less-than comparison
-  component it = LessThanPower(85);
+  component it = IsInRange(85);
 
   // Calculate the subtraction result and connect it to the lt component
   it.in <== a - b - c;
