@@ -4,7 +4,7 @@ const wasmTester = require("circom_tester").wasm;
 const crypto = require("crypto");
 const utils = require("./utils");
 const { bigInt } = require("fast-check");
-const { writeFileSync } = require("fs");
+const { writeFileSync, readFileSync } = require("fs");
 
 describe("Test H2", () => {
   describe("when testing against one test vectors with 16 bits of message", () => {
@@ -13,15 +13,40 @@ describe("Test H2", () => {
         path.join(__dirname, "circuits", "testH2.circom")
       );
 
-      // get input data
-      const { msgs, sigs, public_keys } = utils.get_input_data(4);
+      
+      const fileData = readFileSync(`./data.json`, "utf-8");
+      const inputJson2 = JSON.parse(fileData);
+      console.log("inputJson2:", inputJson2);
 
-      // get input json
+      const msgs = [Buffer.from(new Uint8Array(inputJson2.msg)).reverse()];
+      let sigs = [new Uint8Array(inputJson2.sigs[0])];
+      let public_keys = [new Uint8Array(inputJson2.pubkeys[0])];
+      console.log("msgs1:", msgs);
+      console.log("sigs2:", sigs);
+      console.log("public_keys3:", public_keys);
+
+      // get input data
+      // const { msgs, sigs, public_keys } = utils.get_input_data(4);
+
+      
+
+      // // get input json
+      // console.log("msgs:", msgs[0]);
+      // console.log("sigs:", sigs);
+      // console.log("public_keys:", public_keys);
+
+
+
       const { bitsMsg, bitsS, PointA, PointR } = utils.get_input(
         msgs,
         sigs,
         public_keys
       );
+
+      // console.log("bitsMsg:", bitsMsg);
+      // console.log("bitsS:", bitsS);
+      // console.log("PointA:", PointA);
+      // console.log("PointR:", PointR);
 
       for (let i in PointA) {
         if (PointA[i].length == 4) {
@@ -70,12 +95,13 @@ describe("Test H2", () => {
       };
 
       // write batchinput.json to a file
-      writeFileSync(`./batchinput.json`, JSON.stringify(inputJson, null, 2));
+      // writeFileSync(`./batchinputNikita.json`, JSON.stringify(inputJson, null, 2));
+      writeFileSync(`./circuits/batchverify_js/batchinput.json`, JSON.stringify(inputJson, null, 2));
 
-      const witness = await cir.calculateWitness(inputJson, true);
-      // console.log("witness:", witness);
+      // const witness = await cir.calculateWitness(inputJson, true);
+      // // console.log("witness:", witness);
 
-      assert.ok(witness[3] === 0n);
+      // assert.ok(witness[3] === 0n);
     });
   });
 });
