@@ -2,8 +2,7 @@ pragma circom 2.0.0;
 
 include "./range.circom";
 
-// Template for Chunked Adder for chunks of 85 bits
-// m: Chunks count
+// Template for Chunked Adder for chunks of 85 bits m: Chunks count
 //
 // For a chunked add of 3x85 bits chunks
 //
@@ -14,8 +13,17 @@ include "./range.circom";
 //
 // 2. Computed witnesses
 //
-// a. carry := [0, (m + p) / 2^85, (n + q + (m + p) / 2^85) / 2^85, (o + r + (n + q + (m + p) / 2^85) / 2^85) / 2^85]
-// b. out := [(m + p) % 2^85, (n + q + carry[1]) % 2^85, (o + r + carry[2]) % 2^85]
+// a. carry := [
+//      0,
+//      (m + p) / 2^85,
+//      (n + q + (m + p) / 2^85) / 2^85,
+//      (o + r + (n + q + (m + p) / 2^85) / 2^85) / 2^85
+//    ]
+// b. out := [
+//      (m + p) % 2^85,
+//      (n + q + carry[1]) % 2^85,
+//      (o + r + carry[2]) % 2^85
+//    ]
 //
 // 3. Constraints
 //
@@ -24,12 +32,16 @@ include "./range.circom";
 // c. for i, out[i] < 2^85
 // d. for i, a[i] + b[i] + carry[i] === carry[i + 1] * 2^85 + out[i]
 //
-// - Constraint `3.a` will assert that all inputs are in range
-// - Constraint `3.b` will enforce the property that addition can only generate booleans as carry
-// - Constraint `3.c` will enforce that `out` is in range
-// - Constraint `3.d` will satisfy the chunk addition equation. Note that illegal overflow isn't possible since the carry is boolean and all arguments are in range.
-// - The output will contain an additional element reserved for the carry, if applicable
-template ChunkedAdd(m){
+// - Constraint `3.a` will assert that all inputs are in range.
+// - Constraint `3.b` will enforce the rule that the addition of two
+// fixed-length bit numbers can only generate booleans as carry.
+// - Constraint `3.c` will enforce that `out` is in range.
+// - Constraint `3.d` will satisfy the chunk addition equation. Note that
+// illegal overflow isn't possible since the carry is boolean and all arguments
+// are in range.
+// - The output will contain an additional element, compared to the input
+// chunks length, reserved for the carry.
+template ChunkedAdd85(m){
   assert(m > 0);
 
   // Calculate the total number of outputs based on inputs
