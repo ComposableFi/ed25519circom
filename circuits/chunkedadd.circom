@@ -23,7 +23,8 @@ include "./range.circom";
 // b. out := [
 //      (α + δ) % 2^85,
 //      (β + ε + carry[1]) % 2^85,
-//      (γ + ϝ + carry[2]) % 2^85
+//      (γ + ϝ + carry[2]) % 2^85,
+//      carry[3]
 //    ]
 //
 // 3. Constraints
