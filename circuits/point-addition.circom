@@ -41,10 +41,10 @@ template PointAdd(){
 
         Y_1Y_2.in1[i] <== P[1][i];
         Y_1Y_2.in2[i] <== Q[1][i];
-        
+
         X_1Y_2.in1[i] <== P[0][i];
         X_1Y_2.in2[i] <== Q[1][i];
-        
+
         X_2Y_1.in1[i] <== P[1][i];
         X_2Y_1.in2[i] <== Q[0][i];
 
@@ -71,8 +71,8 @@ template PointAdd(){
 
     // Define components for chunked additions
     component e_add = ChunkedAdd85(6);
-    component f_add = ChunkedAdderIrregular(9,6,base);
-    component g_add = ChunkedAdderIrregular(9,6,base);
+    component f_add = ChunkedAdderIrregular85(9,6);
+    component g_add = ChunkedAdderIrregular85(9,6);
     component h_add = ChunkedAdd85(6);
 
     // Connect inputs for chunked additions
@@ -104,10 +104,10 @@ template PointAdd(){
     }
 
     for(i=0;i<10;i++){
-        final_mul1.in1[i] <== f_add.sum[i];
-        final_mul2.in1[i] <== g_add.sum[i];
-        final_mul3.in1[i] <== f_add.sum[i];
-        final_mul3.in2[i] <== g_add.sum[i];
+        final_mul1.in1[i] <== f_add.out[i];
+        final_mul2.in1[i] <== g_add.out[i];
+        final_mul3.in1[i] <== f_add.out[i];
+        final_mul3.in2[i] <== g_add.out[i];
     }
 
     // Define components for final modulus operations
