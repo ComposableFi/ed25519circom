@@ -18,7 +18,7 @@ describe("Test H2", () => {
       const inputJson2 = JSON.parse(fileData);
       console.log("inputJson2:", inputJson2);
 
-      const msgs = [Buffer.from(new Uint8Array(inputJson2.msg)).reverse()];
+      const msgs = [Buffer.from(new Uint8Array(inputJson2.msg[0])).reverse()];
       let sigs = [new Uint8Array(inputJson2.sigs[0])];
       let public_keys = [new Uint8Array(inputJson2.pubkeys[0])];
       console.log("msgs1:", msgs);
