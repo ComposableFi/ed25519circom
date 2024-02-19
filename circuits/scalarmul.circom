@@ -131,13 +131,13 @@ template ScalarMul(){
     // Prime 'p' for point addition
     var prime_p[3] = [38685626227668133590597613, 38685626227668133590597631, 38685626227668133590597631];
     // Subtract 'P' from 'p' for the final addition
-    component sub_x = ChunkedSub(3);
+    component sub_x = ChunkedSub85(3);
     for(i=0;i<3;i++){
         sub_x.a[i] <== prime_p[i];
         sub_x.b[i] <== P[0][i];
     }
     // Subtract 'P' from 'p' for the final addition
-    component sub_t = ChunkedSub(3);
+    component sub_t = ChunkedSub85(3);
     for(i=0;i<3;i++){
         sub_t.a[i] <== prime_p[i];
         sub_t.b[i] <== P[3][i];
@@ -158,7 +158,7 @@ template ScalarMul(){
     // Selector for the last operation (doubling or addition)
     component lastSel = Multiplexor2();
     s[0] ==> lastSel.sel;
-    
+
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 4; j++) {
             finaladder.R[j][i] ==> lastSel.in[0][j][i];

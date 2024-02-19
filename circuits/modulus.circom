@@ -451,7 +451,7 @@ template ModulusAgainst2PChunked51() {
   }
 
   // Component for chunked subtraction
-  component sub = ChunkedSub(4);
+  component sub = ChunkedSub85(4);
 
   in[3] * (in[3] - 1) === 0;
   for (i = 0; i < 4; i++) {
