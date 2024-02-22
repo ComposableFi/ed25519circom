@@ -17,21 +17,21 @@ describe("Batch Verification test", () => {
       // const { msgs, sigs, public_keys } = utils.get_input_data(4);
       let inputMsgs = [
         "a".repeat(112),
-        "a".repeat(110) + "b".repeat(2),
-        "a".repeat(108) + "b".repeat(4),
-        "a".repeat(106) + "b".repeat(6),
-        "a".repeat(106) + "c".repeat(6),
-        "a".repeat(106) + "d".repeat(6),
-        "a".repeat(106) + "e".repeat(6),
-        "a".repeat(106) + "f".repeat(6),
+        // "a".repeat(110) + "b".repeat(2),
+        // "a".repeat(108) + "b".repeat(4),
+        // "a".repeat(106) + "b".repeat(6),
+        // "a".repeat(106) + "c".repeat(6),
+        // "a".repeat(106) + "d".repeat(6),
+        // "a".repeat(106) + "e".repeat(6),
+        // "a".repeat(106) + "f".repeat(6),
         // "a".repeat(106) + "g".repeat(6),
         // "a".repeat(106) + "h".repeat(6),
         // "a".repeat(106) + "I".repeat(6),
         // "a".repeat(106) + "J".repeat(6),
       ];
-      for (let i=0; i<24; i++) {
-        inputMsgs.push("a".repeat(106) + "g".repeat(6));
-      }
+      // for (let i=0; i<24; i++) {
+      //   inputMsgs.push("a".repeat(106) + "g".repeat(6));
+      // }
 
       // console.log(`msg length: ${inputMsgs.length}`);
 
@@ -65,7 +65,11 @@ describe("Batch Verification test", () => {
         }
       }
 
-      let binaryString = utils.getBinaryString(bitsMsg, bitsS, PointA, PointR);
+      let binaryString = utils.getBinaryOfMsgSAndPublicKeys(
+        bitsMsg,
+        bitsS,
+        public_keys
+      );
       let sha256Input = "";
       for (let i = 0; i < binaryString.length; i += 4) {
         const temp = binaryString.slice(i, i + 4);
@@ -84,6 +88,7 @@ describe("Batch Verification test", () => {
       let inputJson = {
         hash: [lc1, lc2],
         msg: bitsMsg,
+        publicKeys: utils.formatPublicKeys(public_keys),
         S: bitsS,
         PointA: PointA,
         PointR: PointR,

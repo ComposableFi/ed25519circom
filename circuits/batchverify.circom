@@ -14,6 +14,9 @@ template BatchVerify(n, m) {
   // m messages each contain n bits
   signal input msg[m][n];
 
+  // m public keys
+  signal input publicKeys[m][256];
+
   // m signatures, each contain
   // first 255 bits of the last 256 bits of the signature (LSB to MSB)
   signal input S[m][255];
@@ -43,12 +46,11 @@ template BatchVerify(n, m) {
 
   // verify sha256 of the message
   // msg -> 16 bits -> 896 bits
+  // publicKeys-> 256 bits
   // S -> 255 bits + extra 1 bit
-  // PointA -> 88 bits * 12 = 1056 bits
-  // PointR -> 88 bits * 12 = 1056 bits
-  // component sha256 = Sha256(m * 2384);
-  component sha256 = Sha256(m * 3264);
+  component sha256 = Sha256(m * 1408);
   var count = 0;
+  // handle msgs
   for (i=0; i<m; i++) {
     for (j=0; j<n; j++) {
       // msg
@@ -56,6 +58,17 @@ template BatchVerify(n, m) {
       count += 1;
     }
   }
+
+  // handle public keys
+  for (i=0; i<m; i++) {
+    for (j=0; j<256; j++) {
+      // public keys
+      sha256.in[count] <== publicKeys[i][j];
+      count += 1;
+    }
+  }
+
+  // handle S
   for (i=0; i<m; i++) {
     // add addition bit
     sha256.in[count] <== 0;
@@ -64,41 +77,6 @@ template BatchVerify(n, m) {
       // S
       sha256.in[count] <== S[i][j];
       count += 1;
-    }
-  }
-
-  var x;
-  // PointA
-  component num2bits88A[m * 4 * 3];
-  var num2bitsCount = 0;
-  for (i=0; i<m; i++) {
-    for (j=0; j<4; j++) {
-      for (k=0; k<3; k++) {
-        num2bits88A[num2bitsCount] = Num2Bits(88);
-        num2bits88A[num2bitsCount].in <== PointA[i][j][k];
-        for (x=87; x>=0; x--) {
-          sha256.in[count] <== num2bits88A[num2bitsCount].out[x];
-          count += 1;
-        }
-        num2bitsCount += 1;
-      }
-    }
-  }
-
-  // PointR
-  component num2bits88R[m * 4 * 3];
-  num2bitsCount= 0;
-  for (i=0; i<m; i++) {
-    for (j=0; j<4; j++) {
-      for (k=0; k<3; k++) {
-        num2bits88R[num2bitsCount] = Num2Bits(88);
-        num2bits88R[num2bitsCount].in <== PointR[i][j][k];
-        for (x=87; x>=0; x--) {
-          sha256.in[count] <== num2bits88R[num2bitsCount].out[x];
-          count += 1;
-        }
-        num2bitsCount +=1;
-      }
     }
   }
 
@@ -134,9 +112,9 @@ template BatchVerify(n, m) {
   component hashNum0 = Bits2Num(128);
   component hashNum1 = Bits2Num(128);
   for(i=0; i<128; i++) {
-    // 2nd half of sha256
+    // 1st half of sha256
     hashNum0.in[i] <== sha256.out[i];
-    // 1st half of sha256 
+    // 2nd half of sha256 
     hashNum1.in[i] <== sha256.out[i + 128];
   }
 
@@ -151,12 +129,8 @@ template BatchVerify(n, m) {
   verified <== verifiedNum.out;
 }
 
-// 4 messages each contain 16 bits
-// n = 16, m = 4 in this example
-// component main {public [msg, S, PointA, PointR]} = BatchVerify(16, 4);
-// component main {public [msg, S]} = Ed25519Verifier(16);
+// 32 messages each contain 896 bits
 component main {public [hash]} = BatchVerify(896, 32);
-
 
 
 // below output hash[2] as 128 bits decimal representation of sha256

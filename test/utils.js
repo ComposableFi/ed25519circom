@@ -394,7 +394,10 @@ function get_input_data_by_msgs(inputs) {
     msgs.push(msg);
 
     // Sign the data with the private key
-    const signature = nacl.sign.detached(new Uint8Array(msg), keyPair.secretKey);
+    const signature = nacl.sign.detached(
+      new Uint8Array(msg),
+      keyPair.secretKey
+    );
     sigs.push(signature);
   }
 
@@ -524,14 +527,21 @@ function getBinaryString(bitsMsg, bitsS, PointA, PointR) {
   return s;
 }
 
-// todo for test, test bitsMsg, bitsS only
-function getBinaryString2(bitsMsg, bitsS, PointA, PointR) {
+function getBinaryOfMsgSAndPublicKeys(bitsMsg, bitsS, publicKeys) {
   let s = "";
   for (i = 0; i < bitsMsg.length; i++) {
     // console.log('bitsMsg[i]:', bitsMsg[i], 'bitsMsg[i] len:', bitsMsg[i].length)
     for (j = 0; j < bitsMsg[i].length; j++) {
       // console.log("bitsMsg j:", bitsMsg[i][j])
       s += bitsMsg[i][j].toString();
+    }
+  }
+
+  for (i = 0; i < publicKeys.length; i++) {
+    // console.log(`getBinaryOfMsgSAndPublicKeys publicKeys[${i}]: ${publicKeys[i]}, public keys length: ${publicKeys[i].length}`);
+    for (j = 0; j < publicKeys[i].length; j++) {
+      // console.log(`publicKeys[${i}][${j}]: ${publicKeys[i][j]}, binary: ${num2Binary(publicKeys[i][j])}`);
+      s += num2Binary(publicKeys[i][j]);
     }
   }
 
@@ -545,32 +555,7 @@ function getBinaryString2(bitsMsg, bitsS, PointA, PointR) {
     }
   }
 
-  let totalLen = 88;
-
-  for (i = 0; i < PointA.length; i++) {
-    // console.log("PointA i:", PointA[i])
-    for (j = 0; j < PointA[i].length; j++) {
-      // console.log("PointA j:", PointA[i][j])
-      for (k = 0; k < PointA[i][j].length; k++) {
-        let pointVal = PointA[i][j][k];
-        if (pointVal == 0) {
-          s += pointVal.toString().padStart(totalLen, 0);
-          // console.log('PointA[i][j][k]:', PointA[i][j][k], '000 pointVal len:', pointVal.length, 'pointVal.toString().padStart(totalLen, 0):', pointVal.toString().padStart(totalLen, 0))
-        } else if (pointVal == 1) {
-          s += pointVal.toString().padStart(totalLen, 0);
-          // console.log('PointA[i][j][k]:', PointA[i][j][k], '111 pointVal len:', pointVal.length, 'pointVal.toString().padStart(totalLen, 0):', pointVal.toString().padStart(totalLen, 0))
-        } else {
-          let pointValBinary = pointVal.toString(16);
-          pointValBinary = hexToBinary(pointValBinary);
-          // console.log('1111 PointA[i][j][k]:', PointA[i][j][k], 'pointValBinary:', pointValBinary)
-          pointValBinary = pointValBinary.padStart(totalLen, 0);
-
-          s += pointValBinary;
-        }
-      }
-    }
-  }
-  // console.log("getBinaryString2 s3:", s);
+  // console.log("s3:", s);
   return s;
 }
 
@@ -635,6 +620,25 @@ function text2Binary(input) {
   return binaryResult;
 }
 
+function num2Binary(num) {
+  return parseInt(num).toString(2).padStart(8, 0);
+}
+
+function formatPublicKeys(publicKeys) {
+  let formattedPublicKeys = [];
+  for (let i = 0; i < publicKeys.length; i++) {
+    let formattedPublicKey = [];
+    for (let j = 0; j < publicKeys[i].length; j++) {
+      let item = binaryStringToArray(num2Binary(publicKeys[i][j]));
+      for (let k = 0; k < item.length; k++) {
+        formattedPublicKey.push(item[k]);
+      }
+    }
+    formattedPublicKeys.push(formattedPublicKey);
+  }
+  return formattedPublicKeys;
+}
+
 module.exports = {
   buffer2bits,
   convertToEvenLength,
@@ -659,9 +663,11 @@ module.exports = {
   binaryToHex,
   hexToBinary,
   binaryStringToArray,
-  getBinaryString2,
   bits2Num,
   text2Binary,
   get_input_data_by_msgs,
-  get_input2
+  get_input2,
+  num2Binary,
+  getBinaryOfMsgSAndPublicKeys,
+  formatPublicKeys,
 };
