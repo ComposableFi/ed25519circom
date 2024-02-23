@@ -171,21 +171,23 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
     sum[j] + carry[j] === carry[j + 1] * power + out[j];
   }
 
-  // CVF 10
-  component ltc;
-  ltc = IsInRange(85);
-  ltc.in <== carry[m+n-1];
-  ltc.out === 1;
-
   // Set the final carry value as the most significant bit of the output
   out[m+n-1] <== carry[m+n-1];
 
   // Components for less-than comparisons for the output bits
   component lt[m+n];
+  component ltc[m+n];
   for(i = 0; i< m+n; i++) {
     lt[i] = IsInRange(85);
     lt[i].in <== out[i];
     lt[i].out === 1;
+
+    // the first carry is hardcoded to zero
+    if(i > 0) {
+      ltc[i] = IsInRange(85);
+      ltc[i].in <== carry[i];
+      ltc[i].out === 1;
+    }
   }
 }
 
