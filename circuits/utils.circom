@@ -42,7 +42,10 @@ function long_gt(a, b) {
 // a has k registers
 // b has k registers
 // a >= b
+// 0 < k < 7
 function long_sub(k, a, b) {
+    assert(0 < k && k < 7);
+
     // Initialize an array to store the difference
     var diff[100];
     // Initialize borrow as 0, representing no borrow initially
