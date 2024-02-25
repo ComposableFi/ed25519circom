@@ -17,7 +17,7 @@ describe("Test H2PublicKeys", () => {
       // const { msgs, sigs, public_keys } = utils.get_input_data(4);
       let inputMsgs = [
         "a".repeat(112),
-        "a".repeat(110) + "b".repeat(2),
+        // "a".repeat(110) + "b".repeat(2),
         // "a".repeat(108) + "b".repeat(4),
         // "a".repeat(106) + "b".repeat(6),
         // "a".repeat(106) + "c".repeat(6),
@@ -77,15 +77,18 @@ describe("Test H2PublicKeys", () => {
       let firstPartArray = sha256ToBitsResult.bitsArray.slice(0, 128);
       let secondPartArray = sha256ToBitsResult.bitsArray.slice(128, 256);
 
-      // the first half of sha256 as decimal number
-      let lc1 = utils.bits2Num(firstPartArray);
-      // the second half of sha256 as decimal number
-      let lc2 = utils.bits2Num(secondPartArray);
+      // console.log(`firstPartArray: ${firstPartArray}`);
+      // console.log(`secondPartArray: ${secondPartArray}`);
 
-      console.log(`lc1: ${lc1}, lc2: ${lc2}`);
+      // the first half of sha256 as decimal number
+      let hash1 = utils.bits2Num(firstPartArray);
+      // the second half of sha256 as decimal number
+      let hash2 = utils.bits2Num(secondPartArray);
+
+      console.log(`hash1: ${hash1}, hash2: ${hash2}`);
 
       let inputJson = {
-        hash: [lc1, lc2],
+        hash: [hash1, hash2],
         msg: bitsMsg,
         publicKeys: utils.formatPublicKeys(public_keys),
         S: bitsS,

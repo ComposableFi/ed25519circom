@@ -81,12 +81,14 @@ describe("Batch Verification test", () => {
       let secondPartArray = sha256ToBitsResult.bitsArray.slice(128, 256);
 
       // the first half of sha256 as decimal number
-      let lc1 = utils.bits2Num(firstPartArray);
+      let hash1 = utils.bits2Num(firstPartArray);
       // the second half of sha256 as decimal number
-      let lc2 = utils.bits2Num(secondPartArray);
+      let hash2 = utils.bits2Num(secondPartArray);
+
+      console.log(`hash1: ${hash1}, hash2: ${hash2}`);
 
       let inputJson = {
-        hash: [lc1, lc2],
+        hash: [hash1, hash2],
         msg: bitsMsg,
         publicKeys: utils.formatPublicKeys(public_keys),
         S: bitsS,

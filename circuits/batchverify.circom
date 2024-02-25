@@ -18,8 +18,8 @@ template BatchVerify(n, m) {
   signal input publicKeys[m][256];
 
   // m signatures, each contain
-  // first 255 bits of the last 256 bits of the signature (LSB to MSB)
-  signal input S[m][255];
+  // the last 256 bits of the signature (LSB to MSB)
+  signal input S[m][256];
 
   // m PointA, 
   // each is a point representing the public key on the elliptic curve
@@ -70,10 +70,7 @@ template BatchVerify(n, m) {
 
   // handle S
   for (i=0; i<m; i++) {
-    // add addition bit
-    sha256.in[count] <== 0;
-    count += 1;
-    for (j=0; j<255; j++) {
+    for (j=255; j>=0; j--) {
       // S
       sha256.in[count] <== S[i][j];
       count += 1;
@@ -109,8 +106,8 @@ template BatchVerify(n, m) {
       }
   }
 
-  component hashNum0 = Bits2Num(128);
-  component hashNum1 = Bits2Num(128);
+  component hashNum0 = ConvertBits2Num(128);
+  component hashNum1 = ConvertBits2Num(128);
   for(i=0; i<128; i++) {
     // 1st half of sha256
     hashNum0.in[i] <== sha256.out[i];
@@ -122,11 +119,26 @@ template BatchVerify(n, m) {
   for (i=0; i<m; i++) {
     verifiedNum.in[i] <== verifiers[i].out;
   }
+
   // hash[0] is the first half of sha256 as decimal number
   hash[0] === hashNum0.out;
   // hash[1] is the second half of sha256 as decimal number
   hash[1] === hashNum1.out;
   verified <== verifiedNum.out;
+}
+
+template ConvertBits2Num(n) {
+    signal input in[n];
+    signal output out;
+    var lc1=0;
+
+    var e2 = 1;
+    for (var i = n -1; i >= 0; i--) {
+        lc1 += in[i] * e2;
+        e2 = e2 + e2;
+    }
+
+    lc1 ==> out;
 }
 
 // 32 messages each contain 896 bits
