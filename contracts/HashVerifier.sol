@@ -5,7 +5,9 @@ contract HashVerifier {
 
     // 1 msg -> 3512 gas
     // 32 msgs -> 20085 gas
-    function verifyHases(
+    // this requires the input format to be in bytes packed together
+    // msg1, ... msg32, pubKey1, ... pubKey32, sig1, ... sig32
+    function genInputHash(
         bytes calldata input
     ) external pure returns (uint128[2] memory hashes) {
         bytes32 sha256Result = getHash(input);
@@ -20,8 +22,10 @@ contract HashVerifier {
     // sigs - 32 bytes: [["0x02","0x53","0xb6","0x8d","0xa4","0x40","0xf7","0x1e","0x86","0xa6","0x39","0x2a","0xe8","0x7b","0x8c","0x2d","0x11","0xfe","0x39","0x07","0xfa","0x14","0x70","0x58","0x51","0xe0","0x44","0xd8","0x65","0x2a","0xda","0xf8"]]
     // hash: 86ff8353fe816418df9a4fc93acc9805159b63a84b8fe2c32e94811b91a319b3
     // hash1: 179443250784466291687985337691330615301, hash2: 28720615216823518509285306307405093299
-    // 1 msg -> 209766 gas
-    function verifyHases(
+    // 1 msg -> 209766 gas due to repetitive abi.encodePacked
+    // impractice due to the high gas cost
+    // delete this function for production
+    function genInputHashFromArr(
         bytes1[112][] calldata _msgs,
         bytes1[32][] calldata _publicKeys,
         bytes1[32][] calldata _sigs // reverse the last 32 bytes of each signatures
