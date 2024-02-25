@@ -572,7 +572,7 @@ function sha256ToBits(input) {
   console.log(`hash: ${hash}`);
 
   const binaryString = hexToBinary(hash);
-  console.log(`sha256ToBits: ${binaryString}`);
+  // console.log(`sha256ToBits: ${binaryString}`);
 
   const bitsArray = binaryStringToArray(binaryString);
   // console.log(`bitsArray: ${bitsArray}`);

@@ -8,17 +8,17 @@ function main() {
   // Note: Please modify your input messages here
   let inputMsgs = [
     "a".repeat(112),
-    // "a".repeat(110) + "b".repeat(2),
-    // "a".repeat(108) + "b".repeat(4),
-    // "a".repeat(106) + "b".repeat(6),
-    // "a".repeat(106) + "c".repeat(6),
-    // "a".repeat(106) + "d".repeat(6),
-    // "a".repeat(106) + "e".repeat(6),
-    // "a".repeat(106) + "f".repeat(6),
+    "a".repeat(110) + "b".repeat(2),
+    "a".repeat(108) + "b".repeat(4),
+    "a".repeat(106) + "b".repeat(6),
+    "a".repeat(106) + "c".repeat(6),
+    "a".repeat(106) + "d".repeat(6),
+    "a".repeat(106) + "e".repeat(6),
+    "a".repeat(106) + "f".repeat(6),
   ];
-  // for (let i = 0; i < 24; i++) {
-  //   inputMsgs.push("a".repeat(106) + "g".repeat(6));
-  // }
+  for (let i = 0; i < 24; i++) {
+    inputMsgs.push("a".repeat(106) + "g".repeat(6));
+  }
 
   const { msgs, sigs, public_keys } = utils.get_input_data_by_msgs(inputMsgs);
 
@@ -36,7 +36,7 @@ function main() {
 
     msgs112s.push(msgs112);
   }
-  console.log("msgs112s:", JSON.stringify(msgs112s));
+  // console.log("msgs112s:", JSON.stringify(msgs112s));
 
   // print public keys
   let publicKeys = [];
@@ -48,7 +48,7 @@ function main() {
     }
     publicKeys.push(publicKey);
   }
-  console.log("publicKeys:", JSON.stringify(publicKeys));
+  // console.log("publicKeys:", JSON.stringify(publicKeys));
 
   // print signatures
   let signatures = [];
@@ -60,7 +60,7 @@ function main() {
     }
     signatures.push(sigs[i].toString().split(","));
   }
-  console.log("signatures:", JSON.stringify(signatures));
+  // console.log("signatures:", JSON.stringify(signatures));
 
   // calculate signatures for solidity
   let sigsForSolidity = [];
@@ -75,7 +75,7 @@ function main() {
     }
     sigsForSolidity.push(sigForSolidity);
   }
-  console.log("Sigs for Solidity:", JSON.stringify(sigsForSolidity));
+  // console.log("Sigs for Solidity:", JSON.stringify(sigsForSolidity));
 
   concatMsgPublicKeyAndS(msgs, public_keys, sigs);
 
@@ -118,7 +118,7 @@ function main() {
     sha256Input += hexResult;
   }
 
-  console.log(`sha256Input: ${sha256Input}`);
+  // console.log(`sha256Input: ${sha256Input}`);
 
   const sha256ToBitsResult = utils.sha256ToBits(sha256Input);
   let firstPartArray = sha256ToBitsResult.bitsArray.slice(0, 128);
@@ -165,7 +165,7 @@ function concatMsgPublicKeyAndS(msgs, public_keys, sigs) {
 
   // calculate signatures for solidity
   for (let i = 0; i < sigs.length; i++) {
-    // get the last 32 bytes of sigs, reverse it
+    // get the last 32 bytes of signatures, reverse it
     let certainSig = sigs[i].slice(32).reverse();
     for (let j = 0; j < certainSig.length; j++) {
       // Convert numbers to hexadecimal
@@ -173,7 +173,7 @@ function concatMsgPublicKeyAndS(msgs, public_keys, sigs) {
     }
   }
 
-  console.log("Input in total for solidity:", "0x" + input);
+  console.log("Input for solidity:", "0x" + input);
 }
 
 main();

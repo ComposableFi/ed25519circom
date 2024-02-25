@@ -4,6 +4,7 @@ pragma solidity >=0.7.0 <0.9.0;
 contract HashVerifier {
 
     // 1 msg -> 3512 gas
+    // 32 msgs -> 20085 gas
     function verifyHases(
         bytes calldata input
     ) external pure returns (uint128[2] memory hashes) {
