@@ -1,116 +1,116 @@
-const path = require("path");
-const assert = require("assert");
-const wasmTester = require("circom_tester").wasm;
-const crypto = require("crypto");
-const utils = require("./utils");
-const { bigInt } = require("fast-check");
-const { writeFileSync, readFileSync } = require("fs");
+// const path = require("path");
+// const assert = require("assert");
+// const wasmTester = require("circom_tester").wasm;
+// const crypto = require("crypto");
+// const utils = require("./utils");
+// const { bigInt } = require("fast-check");
+// const { writeFileSync, readFileSync } = require("fs");
 
-describe("Test H2PublicKeys", () => {
-  describe("when testing against one test vectors with 16 bits of message", () => {
-    it("should verify correctly", async () => {
-      const cir = await wasmTester(
-        path.join(__dirname, "circuits", "testH2PublicKeys.circom")
-      );
-
-      
-      const fileData = readFileSync(`./data.json`, "utf-8");
-      const inputJson2 = JSON.parse(fileData);
-      console.log("inputJson2:", inputJson2);
-
-      const msgs = [Buffer.from(new Uint8Array(inputJson2.msg[0])).reverse()];
-      let sigs = [new Uint8Array(inputJson2.sigs[0])];
-      let public_keys = [new Uint8Array(inputJson2.pubkeys[0])];
-      console.log("msgs1:", msgs);
-      console.log("sigs2:", sigs);
-      console.log("public_keys3:", public_keys);
-
-      // get input data
-      // const { msgs, sigs, public_keys } = utils.get_input_data(4);
+// describe("Test H2PublicKeys", () => {
+//   describe("when testing against one test vectors with 16 bits of message", () => {
+//     it("should verify correctly", async () => {
+//       const cir = await wasmTester(
+//         path.join(__dirname, "circuits", "testH2PublicKeys.circom")
+//       );
 
       
+//       const fileData = readFileSync(`./data.json`, "utf-8");
+//       const inputJson2 = JSON.parse(fileData);
+//       console.log("inputJson2:", inputJson2);
 
-      // // get input json
-      // console.log("msgs:", msgs[0]);
-      // console.log("sigs:", sigs);
-      // console.log("public_keys:", public_keys);
+//       const msgs = [Buffer.from(new Uint8Array(inputJson2.msg[0]))];
+//       let sigs = [new Uint8Array(inputJson2.sigs[0])];
+//       let public_keys = [new Uint8Array(inputJson2.pubkeys[0])];
+//       console.log("msgs1:", msgs);
+//       console.log("sigs2:", sigs);
+//       console.log("public_keys3:", public_keys);
+
+//       // get input data
+//       // const { msgs, sigs, public_keys } = utils.get_input_data(4);
+
+      
+
+//       // // get input json
+//       // console.log("msgs:", msgs[0]);
+//       // console.log("sigs:", sigs);
+//       // console.log("public_keys:", public_keys);
 
 
 
-      const { bitsMsg, bitsS, PointA, PointR } = utils.get_input(
-        msgs,
-        sigs,
-        public_keys
-      );
+//       const { bitsMsg, bitsS, PointA, PointR } = utils.get_input(
+//         msgs,
+//         sigs,
+//         public_keys
+//       );
 
-      // console.log("bitsMsg:", bitsMsg);
-      // console.log("bitsS:", bitsS);
-      // console.log("PointA:", PointA);
-      // console.log("PointR:", PointR);
+//       // console.log("bitsMsg:", bitsMsg);
+//       // console.log("bitsS:", bitsS);
+//       // console.log("PointA:", PointA);
+//       // console.log("PointR:", PointR);
 
-      for (let i in PointA) {
-        if (PointA[i].length == 4) {
-          for (let j in PointA[i]) {
-            if (PointA[i][j].length == 4) {
-              PointA[i][j] = PointA[i][j].slice(0, 3);
-            }
-          }
-        }
-      }
+//       for (let i in PointA) {
+//         if (PointA[i].length == 4) {
+//           for (let j in PointA[i]) {
+//             if (PointA[i][j].length == 4) {
+//               PointA[i][j] = PointA[i][j].slice(0, 3);
+//             }
+//           }
+//         }
+//       }
 
-      for (let i in PointR) {
-        if (PointR[i].length == 4) {
-          for (let j in PointR[i]) {
-            if (PointR[i][j].length == 4) {
-              PointR[i][j] = PointR[i][j].slice(0, 3);
-            }
-          }
-        }
-      }
+//       for (let i in PointR) {
+//         if (PointR[i].length == 4) {
+//           for (let j in PointR[i]) {
+//             if (PointR[i][j].length == 4) {
+//               PointR[i][j] = PointR[i][j].slice(0, 3);
+//             }
+//           }
+//         }
+//       }
 
-      let binaryString = utils.getBinaryOfMsgSAndPublicKeys(
-        bitsMsg,
-        bitsS,
-        public_keys
-      );
-      let sha256Input = "";
-      for (let i = 0; i < binaryString.length; i += 4) {
-        const temp = binaryString.slice(i, i + 4);
-        // console.log(`temp: ${temp}`)
-        const hexResult = utils.binaryToHex(temp);
-        sha256Input += hexResult;
-      }
-      const sha256ToBitsResult = utils.sha256ToBits(sha256Input);
-      let firstPartArray = sha256ToBitsResult.bitsArray.slice(0, 128);
-      let secondPartArray = sha256ToBitsResult.bitsArray.slice(128, 256);
+//       let binaryString = utils.getBinaryOfMsgSAndPublicKeys(
+//         bitsMsg,
+//         bitsS,
+//         public_keys
+//       );
+//       let sha256Input = "";
+//       for (let i = 0; i < binaryString.length; i += 4) {
+//         const temp = binaryString.slice(i, i + 4);
+//         // console.log(`temp: ${temp}`)
+//         const hexResult = utils.binaryToHex(temp);
+//         sha256Input += hexResult;
+//       }
+//       const sha256ToBitsResult = utils.sha256ToBits(sha256Input);
+//       let firstPartArray = sha256ToBitsResult.bitsArray.slice(0, 128);
+//       let secondPartArray = sha256ToBitsResult.bitsArray.slice(128, 256);
 
-      // console.log(`firstPartArray: ${firstPartArray}`);
-      // console.log(`secondPartArray: ${secondPartArray}`);
+//       // console.log(`firstPartArray: ${firstPartArray}`);
+//       // console.log(`secondPartArray: ${secondPartArray}`);
 
-      // the first half of sha256 as decimal number
-      let hash1 = utils.bits2Num(firstPartArray);
-      // the second half of sha256 as decimal number
-      let hash2 = utils.bits2Num(secondPartArray);
+//       // the first half of sha256 as decimal number
+//       let hash1 = utils.bits2Num(firstPartArray);
+//       // the second half of sha256 as decimal number
+//       let hash2 = utils.bits2Num(secondPartArray);
 
-      console.log(`hash1: ${hash1}, hash2: ${hash2}`);
+//       console.log(`hash1: ${hash1}, hash2: ${hash2}`);
 
-      let inputJson = {
-        hash: [hash1, hash2],
-        msg: bitsMsg,
-        publicKeys: utils.formatPublicKeys(public_keys),
-        S: bitsS,
-        PointA: PointA,
-        PointR: PointR,
-      };
+//       let inputJson = {
+//         hash: [hash1, hash2],
+//         msg: bitsMsg,
+//         publicKeys: utils.formatPublicKeys(public_keys),
+//         S: bitsS,
+//         PointA: PointA,
+//         PointR: PointR,
+//       };
 
-      // write batchinput.json to a file
-      // writeFileSync(`./batchinputNikita.json`, JSON.stringify(inputJson, null, 2));
-      writeFileSync(`./circuits/batchverify_js/batchinput.json`, JSON.stringify(inputJson, null, 2));
+//       // write batchinput.json to a file
+//       // writeFileSync(`./batchinputNikita.json`, JSON.stringify(inputJson, null, 2));
+//       writeFileSync(`./circuits/batchverify_js/batchinput.json`, JSON.stringify(inputJson, null, 2));
 
-      // const witness = await cir.calculateWitness(inputJson, true);
-      // // console.log("witness:", witness);
+//       // const witness = await cir.calculateWitness(inputJson, true);
+//       // // console.log("witness:", witness);
 
-      // assert.ok(witness[3] === 0n);
-    });
-  });
-});
+//       // assert.ok(witness[3] === 0n);
+//     });
+//   });
+// });

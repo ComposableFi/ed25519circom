@@ -142,7 +142,7 @@ template ConvertBits2Num(n) {
 }
 
 // 32 messages each contain 896 bits
-component main {public [hash]} = BatchVerify(896, 32);
+component main {public [hash]} = BatchVerify(896, 1);
 
 
 // below output hash[2] as 128 bits decimal representation of sha256
