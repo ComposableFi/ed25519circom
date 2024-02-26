@@ -264,13 +264,15 @@ function get_input2(msg, sigs, public_keys) {
     sha256A = sha256A.update(pub_key);
     let bitsA = buffer2bits(pub_key);
     let bitsR8 = buffer2bits(sig.slice(0, 32));
-    let bitsS = buffer2bits(sig.slice(32)).slice(0, 255);
+    // let bitsS = buffer2bits(sig.slice(32)).slice(0, 255); // original code
+    let bitsS = buffer2bits(sig.slice(32));
     A.push(bitsA);
     R8.push(bitsR8);
     S.push(bitsS);
     PointA.push(chunkA);
     PointR.push(chunkR);
   }
+
   sha256A = sha256A.digest();
   sha256A = [
     BigInt("0x" + sha256A.slice(0, 16).reverse().toString("hex")),
@@ -285,8 +287,6 @@ function get_input2(msg, sigs, public_keys) {
     PointR: PointR,
     sha256A,
   };
-
-  // console.log('input json:', input)
   return input;
 }
 
@@ -404,13 +404,14 @@ function get_input_data_by_msgs(inputs) {
     const keyPair = nacl.sign.keyPair();
     public_keys.push(keyPair.publicKey);
 
-    // let msg = BigInt(i + 10000);
-    // msg = bigIntToLEBuffer(msg);
     let msg = binaryStringToArray(text2Binary(inputs[i].toString()));
     msgs.push(msg);
 
     // Sign the data with the private key
-    const signature = nacl.sign.detached(new Uint8Array(msg), keyPair.secretKey);
+    const signature = nacl.sign.detached(
+      new Uint8Array(msg),
+      keyPair.secretKey
+    );
     sigs.push(signature);
   }
 
@@ -540,8 +541,7 @@ function getBinaryString(bitsMsg, bitsS, PointA, PointR) {
   return s;
 }
 
-// todo for test, test bitsMsg, bitsS only
-function getBinaryString2(bitsMsg, bitsS, PointA, PointR) {
+function getBinaryOfMsgSAndPublicKeys(bitsMsg, bitsS, publicKeys) {
   let s = "";
   for (i = 0; i < bitsMsg.length; i++) {
     // console.log('bitsMsg[i]:', bitsMsg[i], 'bitsMsg[i] len:', bitsMsg[i].length)
@@ -551,42 +551,28 @@ function getBinaryString2(bitsMsg, bitsS, PointA, PointR) {
     }
   }
 
+  for (i = 0; i < publicKeys.length; i++) {
+    // console.log(`getBinaryOfMsgSAndPublicKeys publicKeys[${i}]: ${publicKeys[i]}, public keys length: ${publicKeys[i].length}`);
+    // for (j = 0; j < publicKeys[i].length; j++) {
+    for (j = 0; j < publicKeys[i].length; j++) {
+      // console.log(`publicKeys[${i}][${j}]: ${publicKeys[i][j]}, binary: ${num2Binary(publicKeys[i][j])}`);
+      s += num2Binary(publicKeys[i][j]);
+    }
+  }
+
   for (i = 0; i < bitsS.length; i++) {
     // console.log('bitsS[i]:', bitsS[i], 'bitsS[i] len:', bitsS[i].length)
-    // add addition bit
-    s += "0";
-    for (j = 0; j < bitsS[i].length; j++) {
+    // // add addition bit
+    // s += "0";
+    // for (j = 0; j < bitsS[i].length; j++) {
+    // reverse the bits
+    for (j = bitsS[i].length - 1; j >= 0; j--) {
       // console.log("bitsS j:", bitsS[i][j])
       s += bitsS[i][j].toString();
     }
   }
 
-  let totalLen = 88;
-
-  for (i = 0; i < PointA.length; i++) {
-    // console.log("PointA i:", PointA[i])
-    for (j = 0; j < PointA[i].length; j++) {
-      // console.log("PointA j:", PointA[i][j])
-      for (k = 0; k < PointA[i][j].length; k++) {
-        let pointVal = PointA[i][j][k];
-        if (pointVal == 0) {
-          s += pointVal.toString().padStart(totalLen, 0);
-          // console.log('PointA[i][j][k]:', PointA[i][j][k], '000 pointVal len:', pointVal.length, 'pointVal.toString().padStart(totalLen, 0):', pointVal.toString().padStart(totalLen, 0))
-        } else if (pointVal == 1) {
-          s += pointVal.toString().padStart(totalLen, 0);
-          // console.log('PointA[i][j][k]:', PointA[i][j][k], '111 pointVal len:', pointVal.length, 'pointVal.toString().padStart(totalLen, 0):', pointVal.toString().padStart(totalLen, 0))
-        } else {
-          let pointValBinary = pointVal.toString(16);
-          pointValBinary = hexToBinary(pointValBinary);
-          // console.log('1111 PointA[i][j][k]:', PointA[i][j][k], 'pointValBinary:', pointValBinary)
-          pointValBinary = pointValBinary.padStart(totalLen, 0);
-
-          s += pointValBinary;
-        }
-      }
-    }
-  }
-  // console.log("getBinaryString2 s3:", s);
+  // console.log("s3:", s);
   return s;
 }
 
@@ -597,7 +583,7 @@ function sha256ToBits(input) {
   // inputHex = input.toHex();
   // let hash = crypto.createHash("sha256").update(inputHex, "hex").digest("hex");
   let hash = crypto.createHash("sha256").update(input, "hex").digest("hex");
-  // console.log(`hash: ${hash}`);
+  console.log(`hash: ${hash}`);
 
   const binaryString = hexToBinary(hash);
   // console.log(`sha256ToBits: ${binaryString}`);
@@ -629,11 +615,27 @@ function binaryToHex(binaryString) {
   return parseInt(binaryString, 2).toString(16);
 }
 
-function bits2Num(bitsArary) {
+function binaryToHexWithPadStart(binaryString) {
+  return parseInt(binaryString, 2).toString(16).padStart(2, "0");
+}
+
+function bits2NumInCircom(bitsArary) {
   let lc1 = BigInt("0");
   let e2 = BigInt("1");
-  for (let i = 0; i < 128; i++) {
+  let len = bitsArary.length;
+  for (let i = 0; i < len; i++) {
     lc1 += BigInt(bitsArary[i]) * BigInt(e2);
+    e2 = BigInt(e2) + BigInt(e2);
+  }
+  return lc1;
+}
+
+function bits2Num(_bitsArray) {
+  let lc1 = BigInt("0");
+  let e2 = BigInt("1");
+  const len = _bitsArray.length;
+  for (let i = len - 1; i >= 0; i--) {
+    lc1 += BigInt(_bitsArray[i]) * BigInt(e2);
     e2 = BigInt(e2) + BigInt(e2);
   }
   return lc1;
@@ -649,6 +651,34 @@ function text2Binary(input) {
     }
   }
   return binaryResult;
+}
+
+function num2Binary(num) {
+  return parseInt(num).toString(2).padStart(8, 0);
+}
+
+function formatPublicKeys(publicKeys) {
+  let formattedPublicKeys = [];
+  for (let i = 0; i < publicKeys.length; i++) {
+    let formattedPublicKey = [];
+    for (let j = 0; j < publicKeys[i].length; j++) {
+      let item = binaryStringToArray(num2Binary(publicKeys[i][j]));
+      for (let k = 0; k < item.length; k++) {
+        formattedPublicKey.push(item[k]);
+      }
+    }
+    formattedPublicKeys.push(formattedPublicKey);
+  }
+  return formattedPublicKeys;
+}
+
+// num array to binary string
+function numArrayToBinaryString(numArray) {
+  let binaryString = "";
+  for (let i = 0; i < numArray.length; i++) {
+    binaryString += numArray[i];
+  }
+  return binaryString;
 }
 
 module.exports = {
@@ -675,9 +705,14 @@ module.exports = {
   binaryToHex,
   hexToBinary,
   binaryStringToArray,
-  getBinaryString2,
-  bits2Num,
+  bits2NumInCircom,
   text2Binary,
   get_input_data_by_msgs,
-  get_input2
+  get_input2,
+  num2Binary,
+  getBinaryOfMsgSAndPublicKeys,
+  formatPublicKeys,
+  bits2Num,
+  numArrayToBinaryString,
+  binaryToHexWithPadStart,
 };

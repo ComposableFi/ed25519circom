@@ -6,11 +6,11 @@ const utils = require("./utils");
 const { bigInt } = require("fast-check");
 const { writeFileSync, readFileSync } = require("fs");
 
-describe("Test H2", () => {
+describe("Test H2PublicKeys", () => {
   describe("when testing against one test vectors with 16 bits of message", () => {
     it("should verify correctly", async () => {
       const cir = await wasmTester(
-        path.join(__dirname, "circuits", "testH2.circom")
+        path.join(__dirname, "circuits", "testH2PublicKeys.circom")
       );
 
       
@@ -68,8 +68,11 @@ describe("Test H2", () => {
         }
       }
 
-      let binaryString = utils.getBinaryString(bitsMsg, bitsS, PointA, PointR);
-
+      let binaryString = utils.getBinaryOfMsgSAndPublicKeys(
+        bitsMsg,
+        bitsS,
+        public_keys
+      );
       let sha256Input = "";
       for (let i = 0; i < binaryString.length; i += 4) {
         const temp = binaryString.slice(i, i + 4);
@@ -81,14 +84,20 @@ describe("Test H2", () => {
       let firstPartArray = sha256ToBitsResult.bitsArray.slice(0, 128);
       let secondPartArray = sha256ToBitsResult.bitsArray.slice(128, 256);
 
+      // console.log(`firstPartArray: ${firstPartArray}`);
+      // console.log(`secondPartArray: ${secondPartArray}`);
+
       // the first half of sha256 as decimal number
-      let lc1 = utils.bits2Num(firstPartArray);
+      let hash1 = utils.bits2Num(firstPartArray);
       // the second half of sha256 as decimal number
-      let lc2 = utils.bits2Num(secondPartArray);
+      let hash2 = utils.bits2Num(secondPartArray);
+
+      console.log(`hash1: ${hash1}, hash2: ${hash2}`);
 
       let inputJson = {
-        hash: [lc1, lc2],
+        hash: [hash1, hash2],
         msg: bitsMsg,
+        publicKeys: utils.formatPublicKeys(public_keys),
         S: bitsS,
         PointA: PointA,
         PointR: PointR,
