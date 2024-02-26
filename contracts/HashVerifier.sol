@@ -6,7 +6,9 @@ contract HashVerifier {
     // 1 msg -> 3512 gas
     // 32 msgs -> 20085 gas
     // this requires the input format to be in bytes packed together
-    // msg1, ... msg32, pubKey1, ... pubKey32, sig1, ... sig32
+    // first, take the last 32 bytes of each signature, reverse its order, LSB to MSB
+    // denote them as sig1_rev, ... sig32_rev
+    // msg1, ... msg32, pubKey1, ... pubKey32, sig1_rev, ... sig32_rev
     function genInputHash(
         bytes calldata input
     ) external pure returns (uint128[2] memory hashes) {
