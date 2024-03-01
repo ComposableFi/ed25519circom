@@ -97,7 +97,9 @@ template BinMulFast(m, n) {
 }
 
 // Define a template for chunked binary multiplication
-template ChunkedMul(m, n, base){ //base 2**51 multiplier
+// m: chunks count for `in1`
+// n: chunks count for `in2`
+template ChunkedMul(m, n, base){
   // Input signals for two binary numbers to be multiplied
   signal input in1[m]; // Binary input number 1 with 'm' bits
   signal input in2[n]; // Binary input number 2 with 'n' bits
@@ -117,14 +119,14 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
   // Components for less-than comparisons for input 1 and input 2
   component lt1[m];
   for (i = 0; i < m; i++) {
-    lt1[i] = IsInRange(85);
+    lt1[i] = IsInRange(base);
     lt1[i].in <== in1[i];
     lt1[i].out === 1;
   }
 
   component lt2[n];
   for (i = 0; i < n; i++) {
-    lt2[i] = IsInRange(85);
+    lt2[i] = IsInRange(base);
     lt2[i].in <== in2[i];
     lt2[i].out === 1;
   }
@@ -157,8 +159,6 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
   // Initialize carry values
   carry[0] <== 0;
 
-  signal temp[m + n - 1];
-
   // Calculate final binary product and carry
   for (j = 0; j < m+n-1; j++) {
     // Calculate the current output by adding the partial sum and carry
@@ -178,16 +178,16 @@ template ChunkedMul(m, n, base){ //base 2**51 multiplier
   component lt[m+n];
   component ltc[m+n];
   for(i = 0; i< m+n; i++) {
-    lt[i] = IsInRange(85);
+    lt[i] = IsInRange(base);
     lt[i].in <== out[i];
     lt[i].out === 1;
 
     // the first carry is hardcoded to zero
+    // the carry is always on the base of the next chunk
     if(i > 0) {
-      ltc[i] = IsInRange(85);
+      ltc[i] = IsInRange(base * 2);
       ltc[i].in <== carry[i];
       ltc[i].out === 1;
     }
   }
 }
-
