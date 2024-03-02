@@ -4,6 +4,7 @@ include "./scalarmul.circom";
 include "./modulus.circom";
 include "./point-addition.circom";
 include "./pointcompress.circom";
+include "./pointverify.circom";
 
 include "../node_modules/@electron-labs/sha512/circuits/sha512/sha512.circom";
 include "../node_modules/circomlib/circuits/comparators.circom";
@@ -43,12 +44,12 @@ template Ed25519Verifier(n) {
 
   component compressA = PointCompress();
   component compressR = PointCompress();
+  component PA = PointVerify();
+  component PR = PointVerify();
   for (i=0; i<4; i++) {
     for (j=0; j<3; j++) {
-      // Ensure that PointA and PointR are valid curve points
-      // Check that the coordinates are non-negative
-      assert(PointA[i][j] >= 0);
-      assert(PointR[i][j] >= 0);
+      PA.P[i][j] <== PointA[i][j];
+      PR.P[i][j] <== PointR[i][j];
 
       compressA.P[i][j] <== PointA[i][j];
       compressR.P[i][j] <== PointR[i][j];
