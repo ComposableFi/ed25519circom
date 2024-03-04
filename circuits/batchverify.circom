@@ -45,7 +45,7 @@ template BatchVerify(n, m) {
   }
 
   // verify sha256 of the message
-  // msg -> 16 bits -> 896 bits
+  // msg -> n bits
   // publicKeys-> 256 bits
   // S -> 255 bits + extra 1 bit
   component sha256 = Sha256(m * (n+512) );
