@@ -35,9 +35,23 @@ describe("Test H2PublicKeys", () => {
       const inputJson2 = JSON.parse(fileData);
       console.log("inputJson2:", inputJson2);
 
-      const msgs = [Buffer.from(new Uint8Array(inputJson2.msg[0]))];
-      let sigs = [new Uint8Array(inputJson2.sigs[0])];
-      let public_keys = [new Uint8Array(inputJson2.pubkeys[0])];
+      const msgs = [];
+      const sigs = [];
+      const public_keys = [];
+
+      for (let i = 0; i < inputJson2.msg.length; i++) {
+        msgs.push(Buffer.from(new Uint8Array(inputJson2.msg[0])));
+      }
+      for (let i = 0; i < inputJson2.sigs.length; i++) {
+        sigs.push(new Uint8Array(inputJson2.sigs[0]));
+      }
+      for (let i = 0; i < inputJson2.pubkeys.length; i++) {
+        public_keys.push(new Uint8Array(inputJson2.pubkeys[0]));
+      }
+
+      // const msgs = [Buffer.from(new Uint8Array(inputJson2.msg[0]))];
+      // let sigs = [new Uint8Array(inputJson2.sigs[0])];
+      // let public_keys = [new Uint8Array(inputJson2.pubkeys[0])];
 
 
       console.log("msgs1:", msgs);
