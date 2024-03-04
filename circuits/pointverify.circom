@@ -3,12 +3,22 @@ pragma circom 2.0.0;
 include "chunkedmul.circom";
 include "modulus.circom";
 include "modinv.circom";
+include "range.circom";
 
 template PointVerify() {
   var base = 85;
   var d[3] = [2232119870121729142126755, 4588882331281594726377994, 24787023429535526392377808];
 
   signal input P[4][3];
+
+  component range[4][3];
+  for (var i = 0; i < 4; i++) {
+    for (var j = 0; i < 3; i++) {
+      range[i][j] = IsInRange(85);
+      range[i][j].in <== P[i][j];
+      range[i][j].out === 1;
+    }
+  }
 
   component z_inv = BigModInv();
   for (var i = 0; i < 3; i++) {
@@ -45,6 +55,4 @@ template PointVerify() {
   for (var i = 0; i < 3; i++) {
     mod_xy.out[i] === mod_t.out[i];
   }
-
-  // TODO check x^2 + y^2 = 1 + d x^2 y^2
 }
