@@ -48,7 +48,7 @@ template BatchVerify(n, m) {
   // msg -> 16 bits -> 896 bits
   // publicKeys-> 256 bits
   // S -> 255 bits + extra 1 bit
-  component sha256 = Sha256(m * 1408);
+  component sha256 = Sha256(m * (n+512) );
   var count = 0;
   // handle msgs
   for (i=0; i<m; i++) {
