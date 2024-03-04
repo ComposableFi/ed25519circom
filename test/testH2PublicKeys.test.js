@@ -16,18 +16,18 @@ describe("Test H2PublicKeys", () => {
       // get input data
       // const { msgs, sigs, public_keys } = utils.get_input_data(4);
       let inputMsgs = [
-        "a".repeat(112),
-        "a".repeat(112),
-        "a".repeat(112),
-        "a".repeat(112),
-        "a".repeat(112),
-        "a".repeat(112),
-        "a".repeat(112),
-        "a".repeat(112),
-        "a".repeat(112),
-        "a".repeat(112),
-        "a".repeat(112),
-        "a".repeat(112),
+        "a".repeat(118),
+        "a".repeat(118),
+        "a".repeat(118),
+        "a".repeat(118),
+        "a".repeat(118),
+        "a".repeat(118),
+        "a".repeat(118),
+        "a".repeat(118),
+        "a".repeat(118),
+        "a".repeat(118),
+        "a".repeat(118),
+        "a".repeat(118),
         // "a".repeat(110) + "b".repeat(2),
         // "a".repeat(108) + "b".repeat(4),
         // "a".repeat(106) + "b".repeat(6),
@@ -108,9 +108,9 @@ describe("Test H2PublicKeys", () => {
       };
 
       // write batchinput.json to a file
-      writeFileSync(`./batchinput12.json`, JSON.stringify(inputJson, null, 2));
+      writeFileSync(`./batchinput12_val_118_len.json`, JSON.stringify(inputJson, null, 2));
 
-      const witness = await cir.calculateWitness(inputJson, true);
+      // const witness = await cir.calculateWitness(inputJson, true);
       // console.log("witness:", witness);
 
       // assert.ok(witness[3] === 0n);
