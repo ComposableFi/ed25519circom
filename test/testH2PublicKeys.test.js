@@ -59,18 +59,24 @@ describe("Test H2PublicKeys", () => {
       console.log("sigs2:", sigs);
       console.log("public_keys3:", public_keys);
 
-      let msgs_bits = [];
-      inputJson2.msg[0].forEach(byte => {
+      const msgs_new = []
+
+      for (let i = 0; i < inputJson2.msg.length; i++) {
+        let msgs_bits = [];
+        msg_msg = inputJson2.msg[i];
+        msg_msg.forEach(byte => {
           for (let i = 7; i >= 0; i--) {
               msgs_bits.push((byte >> i) & 1);
           }
-      });
+        });
+        msgs_new.push(msgs_bits);
+      }
+      
 
-      const msgs_new = [msgs_bits]
 
-      console.log("msgs_bits len:", msgs_bits.length);
+      console.log("msgs_bits len:", msgs_new.length);
 
-      console.log(`msgs: ${msgs_bits.length}, sigs: ${sigs[0].length}, public_keys: ${public_keys[0].length}`);
+      console.log(`msgs: ${msgs_new.length}, sigs: ${sigs[0].length}, public_keys: ${public_keys[0].length}`);
 
 
       // get input json
@@ -136,8 +142,9 @@ describe("Test H2PublicKeys", () => {
       };
 
       // write batchinput.json to a file
-      writeFileSync(`./circuits/batchverify_js/batchinput.json`, JSON.stringify(inputJson, null, 2));
       writeFileSync(`./circuits/batchverify_cpp/batchinput.json`, JSON.stringify(inputJson, null, 2));
+      // writeFileSync(`./circuits/batchverify_js/batchinput.json`, JSON.stringify(inputJson, null, 2));
+
 
       // const witness = await cir.calculateWitness(inputJson, true);
       // console.log("witness:", witness);
