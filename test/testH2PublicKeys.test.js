@@ -143,7 +143,7 @@ describe("Test H2PublicKeys", () => {
 
       // write batchinput.json to a file
       writeFileSync(`./circuits/batchverify_cpp/batchinput.json`, JSON.stringify(inputJson, null, 2));
-      // writeFileSync(`./circuits/batchverify_js/batchinput.json`, JSON.stringify(inputJson, null, 2));
+      writeFileSync(`./circuits/batchverify_js/batchinput.json`, JSON.stringify(inputJson, null, 2));
 
 
       // const witness = await cir.calculateWitness(inputJson, true);
