@@ -40,13 +40,13 @@ describe("Test H2PublicKeys", () => {
       const public_keys = [];
 
       for (let i = 0; i < inputJson2.msg.length; i++) {
-        msgs.push(Buffer.from(new Uint8Array(inputJson2.msg[0])));
+        msgs.push(Buffer.from(new Uint8Array(inputJson2.msg[i])));
       }
       for (let i = 0; i < inputJson2.sigs.length; i++) {
-        sigs.push(new Uint8Array(inputJson2.sigs[0]));
+        sigs.push(new Uint8Array(inputJson2.sigs[i]));
       }
       for (let i = 0; i < inputJson2.pubkeys.length; i++) {
-        public_keys.push(new Uint8Array(inputJson2.pubkeys[0]));
+        public_keys.push(new Uint8Array(inputJson2.pubkeys[i]));
       }
 
       // const msgs = [Buffer.from(new Uint8Array(inputJson2.msg[0]))];
