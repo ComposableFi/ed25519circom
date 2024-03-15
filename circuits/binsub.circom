@@ -9,6 +9,21 @@ include "binadd.circom";
 // The final output bit `out[nBits + 1]` represents the carry flag and will be set to `1` if the
 // subtraction resulted in borrowing from the previous number representation. Consequently,
 // the output signal `out` will comprise `nBits + 1` elements.
+
+// MM for audit:
+// Template to compute the subtraction of two binary numbers.
+// The template takes two binary numbers as input and produces their difference as output.
+// The inputs and output are represented as arrays of binary digits (bits), with the MSB (Most Significant Bit) at the highest index.
+//
+// nBits: Number of bits for each input binary number.
+//
+// The subtraction operation is performed by flipping the bits of the second input number (in[1]),
+// adding 1 to the result to obtain the two's complement, and then adding it to the first input number (in[0]).
+// This method leverages the BinAdd template for the addition operations involved in the subtraction process.
+//
+// The output array 'out' will contain 'nBits' bits for the difference, and an additional bit to indicate a borrow.
+// If the subtraction results in a borrow, the additional bit (out[nBits]) will be set to 1, otherwise, it will be 0.
+
 template BinSub(nBits) {
   // Ensure nBits is a non-negative integer
   assert(nBits >= 0);

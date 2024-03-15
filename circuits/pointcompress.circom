@@ -8,6 +8,36 @@ include "../node_modules/circomlib/circuits/comparators.circom";
 
 // Template for point compression with specific curve parameters
 // Caller should ensure that the input coordinates are valid for the curve
+
+/*
+MM for audit
+Template: PointCompress
+Performs point compression on an elliptic curve point. Point compression reduces the size of the point representation by storing only one coordinate along with minimal additional information to recover the other coordinate.
+
+Inputs:
+- P[4][3]: The input signal representing the coordinates of the point to be compressed. The point is represented in extended coordinates (X, Y, Z, T) for efficiency in elliptic curve arithmetic. Coordinates are chunked for efficient arithmetic operations.
+
+Outputs:
+- out[256]: The output signal representing the compressed form of the point. The compressed point consists of the Y coordinate and the least significant bit of the X coordinate, packed into a 256-bit array.
+
+Description:
+- The template calculates the compressed representation of an elliptic curve point using the provided X, Y, and Z coordinates (T is not used in compression).
+- The X and Y coordinates are first normalized by multiplying them with the modular inverse of Z, effectively converting the extended coordinates back to affine coordinates (x = X/Z, y = Y/Z).
+- The normalized Y coordinate is then converted to a bit array, which forms the majority of the compressed point representation.
+- The least significant bit of the normalized X coordinate is appended to the compressed form to enable recovery of the full point during decompression.
+- Modular arithmetic ensures that the coordinates remain valid within the field defined by the curve's prime modulus.
+
+Constraints:
+- The caller is responsible for ensuring that the input coordinates are valid points on the elliptic curve and are provided in the correct chunked format.
+- The template assumes that the input coordinates are in extended format and uses specific curve parameters for point compression.
+
+Components:
+- mul_x and mul_y: Perform multiplication of X and Y coordinates by the modular inverse of Z to normalize them.
+- modinv_z: Calculates the modular inverse of Z.
+- mod_x and mod_y: Apply modulus operation to the normalized X and Y coordinates to ensure they are within the field defined by the curve's prime modulus.
+- bits_y and bits_x: Convert the normalized Y and X coordinates to bit arrays for packing into the compressed format.
+*/
+
 template PointCompress(){
     // Input: Coordinates of the point P[4][3] to be compressed
     // `PointA` is the point representing the public key on the elliptic curve (encoded in base 2^85 for brevity)

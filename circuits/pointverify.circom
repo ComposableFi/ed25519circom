@@ -22,6 +22,38 @@ include "range.circom";
 // a. for (i, j), P[i][j] < 2^85
 // b. x ⋅ y === z ⋅ t
 // c. z² ⋅ (y² - x²) === z⁴ + D ⋅ x² ⋅ y²
+
+/*
+MM for audit:
+Template: PointVerify
+Validates the correctness of an extended Twisted Edwards curve point. This template checks that a given point satisfies the curve equation in extended coordinates.
+
+Inputs:
+- P[4][3]: The input signal representing the point coordinates in extended format (X, Y, Z, T). Each coordinate is divided into 3 chunks for efficient arithmetic operations.
+
+Constants:
+- D: The Edwards 'd' value, a curve parameter, equal to `-121665/121666 mod p`. Represented in 3 chunks similar to point coordinates.
+
+Constraints:
+- Each chunk of the point coordinates must be less than 2^85.
+- The point must satisfy the curve equation in extended coordinates: `x*y === z*t` and `z^2 * (y^2 - x^2) === z^4 + D * x^2 * y^2`.
+
+Description:
+- The template first checks that all chunks of the point coordinates are within the valid range using `IsInRange` components.
+- It then calculates the necessary products of the coordinates (`xy`, `zt`, `x^2`, `y^2`, `z^2`) using `ChunkedMul` components and applies the modulus operation to each result to ensure they are within the field defined by the curve's prime modulus.
+- The template verifies that `xy === zt` to ensure the point satisfies the first part of the curve equation in extended coordinates.
+- For the second part of the curve equation, the template calculates `z^4`, `x^2 * y^2`, and `y^2 - x^2`, and then computes `lhs = z^2 * (y^2 - x^2)` and `rhs = z^4 + D * x^2 * y^2`. It verifies that `lhs === rhs`, thus ensuring the point satisfies the entire curve equation in extended coordinates.
+
+Components:
+- `range[][]`: Ensures each chunk of the point coordinates is within the valid range.
+- `xy`, `zt`, `x2`, `y2`, `z2`: Calculate products of the coordinates necessary for verifying the curve equation.
+- `mod_xy`, `mod_zt`, `mod_x2`, `mod_y2`, `mod_z2`: Apply modulus operations to the products of the coordinates.
+- `z4`, `x2y2`, `y2_sub_x2`, `lhs`: Calculate intermediate values for verifying the second part of the curve equation.
+- `mod_lhs`, `mod_x2y2`, `mod_z4`, `dx2y2`, `mod_dx2y2`, `rhs`: Further calculate and verify the second part of the curve equation.
+
+Note: The caller is responsible for ensuring that the input coordinates represent a valid point on the elliptic curve. The template focuses on verifying the correctness of the point with respect to the curve equation and does not perform full validation of the point's membership on the curve.
+*/
+
 template PointVerify() {
   var base = 85;
   var d[3] = [2232119870121729142126755, 4588882331281594726377994, 24787023429535526392377808];

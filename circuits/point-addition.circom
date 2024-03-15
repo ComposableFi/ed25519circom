@@ -7,6 +7,29 @@ include "modulus.circom";
 
 
 // Template for point addition on an elliptic curve
+
+/*
+MM for audit:
+Template: PointAdd
+Performs point addition on an elliptic curve using extended coordinates. Points are represented as tuples (X, Y, Z, T) to facilitate efficient point addition and doubling operations.
+
+Inputs:
+- P[4][3]: The first point in extended coordinates to be added. Each of the four coordinates (X, Y, Z, T) is divided into 3 chunks.
+- Q[4][3]: The second point in extended coordinates to be added. Similar to P, each coordinate is divided into 3 chunks.
+
+Outputs:
+- R[4][3]: The result of adding points P and Q, represented in extended coordinates and divided into chunks.
+
+Description:
+- The template uses well-known formulas for elliptic curve point addition in extended coordinates. These involve multiple chunked multiplication and addition operations to compute the resulting point's coordinates.
+- The constants `constant_neg_d` and `constant_d` are specific to the curve and are used in the computation.
+- The result of the point addition (R) is verified to be a valid point on the curve.
+
+Constraints:
+- Input points P and Q must be valid points on the elliptic curve in extended coordinates.
+- The output point R will be a valid point on the curve as a result of the point addition operation.
+*/
+
 template PointAdd(){
 
     //Points are represented as tuples (X, Y, Z, T) of extended coordinates, with x = X/Z, y = Y/Z, x*y = T/Z
@@ -137,6 +160,26 @@ template PointAdd(){
         R[3][i] <== final_modulo4.out[i];    
     } 
 }
+
+/*
+MM for audit:
+Template: DoublePt
+Performs point doubling on an elliptic curve. This is a special case of point addition where the two points are the same. The template uses the `PointAdd` template to perform the doubling operation.
+
+Inputs:
+- P[4][3]: The point to be doubled, represented in extended coordinates and divided into 3 chunks per coordinate.
+
+Outputs:
+- out_2P[4][3]: The result of doubling point P, represented in extended coordinates and divided into chunks.
+
+Description:
+- The template initializes two instances of the point P as inputs to the `PointAdd` template, effectively performing P + P = 2P, which is the point doubling operation.
+- The result is stored in `out_2P`, representing the doubled point in extended coordinates.
+
+Constraints:
+- The input point P must be a valid point on the elliptic curve in extended coordinates.
+- The output point `out_2P` will be a valid point on the curve as a result of the point doubling operation.
+*/
 
 template DoublePt(){
     signal input P[4][3];

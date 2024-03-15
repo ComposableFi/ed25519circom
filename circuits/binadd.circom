@@ -3,6 +3,28 @@ pragma circom 2.0.0;
 // Computes `out := in[0] + in[1]`. The inputs will be constrained to be only
 // bits and have `nBits` length, and the output will contain an additional add
 // carry bit, resulting in `nBits+1`
+
+// MM for audit:
+// The BinAdd template performs binary addition of two bit arrays of equal length.
+// `nBits`: The number of bits in each input bit array.
+//
+// This template encapsulates the binary addition operation using a series of full adders.
+// Each full adder component computes the sum of two corresponding bits and a carry bit from
+// the previous computation. The result is a bit array of length `nBits + 1` to accommodate
+// the potential carry-out bit from the most significant bit addition.
+//
+// 1. Witness Inputs:
+//    - `in[0][nBits]`: First binary number as an array of bits.
+//    - `in[1][nBits]`: Second binary number as an array of bits.
+//
+// 2. Computed Witness:
+//    - `out[nBits + 1]`: The sum of the two binary numbers, with an extra bit for carry-out.
+//
+// 3. Constraints:
+//    - The inputs must be binary (0 or 1).
+//    - The full adder ensures that each bit of the output, except the last carry-out bit,
+//      is a binary value resulting from the addition of corresponding bits and carry.
+
 template BinAdd(nBits){
     // Ensure nBits is a non-negative integer
     assert(nBits > 0);
@@ -45,6 +67,27 @@ template BinAdd(nBits){
 // restrictions on its domain or input. This is due to the fact that the `carry`
 // signal is merely the result of the initial `BinAdd` input's internal processing
 // within the `fulladder`.
+
+// MM for audit:
+// The fulladder template performs the addition of two bits and a carry bit.
+// This template is used within the BinAdd template to construct the binary adder
+// circuit. The inputs and outputs are constrained to be boolean to ensure proper
+// functioning within the binary addition context.
+//
+// 1. Witness Inputs:
+//    - `bit1`: The first bit for addition.
+//    - `bit2`: The second bit for addition.
+//    - `carry`: The carry bit from the previous addition.
+//
+// 2. Computed Witnesses:
+//    - `val`: The result of the addition (bit1 + bit2 + carry) % 2.
+//    - `carry_out`: The carry-out bit from the addition, (bit1 + bit2 + carry) / 2.
+//
+// 3. Constraints:
+//    - Inputs `bit1`, `bit2`, and `carry` must be binary.
+//    - The addition operation is performed using basic arithmetic and constrained
+//      to ensure the output is binary and the carry-out logic is correctly implemented.
+
 template fulladder() {
     // Define boolean input signals
     signal input bit1;
