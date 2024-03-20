@@ -141,9 +141,8 @@ template ConvertBits2Num(n) {
     lc1 ==> out;
 }
 
-// 32 messages each contain 896 bits// OLD
-// 12 messages each contain 944 bits// testnet
-component main {public [hash]} = BatchVerify(944, 12);
+// 28 messages each contain 896 bits// mainnet (112 bytes)
+component main {public [hash]} = BatchVerify(896, 28);
 
 
 // below output hash[2] as 128 bits decimal representation of sha256
