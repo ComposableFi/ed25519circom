@@ -15,3 +15,11 @@ remix-compiler.config.js
 *.ptau
 verify_js/
 verify_cpp/
+.idea
+batchverify_js/
+batchverify_cpp/
+*.zkey
+circuits/batchverifier.sol
+proof.json
+public.json
+verification_key.json

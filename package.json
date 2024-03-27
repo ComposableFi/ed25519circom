@@ -8,7 +8,6 @@
   },
   "scripts": {
     "test": "mocha --colors --max-old-space-size=4000 --timeout 150000 --exclude test/inversemodulo* --exclude test/scalarmul* --exclude test/ed25519* --exclude test/batchverify*",
-    "test-inverse-modulo": "mocha --colors --max-old-space-size=4000 --timeout 150000 test/inversemodulo.test.js",
     "test-scalarmul": "mocha --colors --max-old-space-size=4000 --timeout 300000 test/scalarmul.test.js",
     "test-verify": "mocha --colors --max-old-space-size=4000 --timeout 4000000 test/ed25519verfication.test.js ",
     "test-batch-verify": "mocha --colors --max-old-space-size=4000 --timeout 12000000 test/batchverify.test.js",
@@ -29,7 +28,8 @@
   "author": "rahulghangas, garvitgoel, BakerStreetPhantom, suniljalandhra",
   "license": "UNLICENSED",
   "dependencies": {
-    "@electron-labs/sha512": "^1.0.4"
+    "@electron-labs/sha512": "^1.0.4",
+    "tweetnacl": "^1.0.3"
   },
   "devDependencies": {
     "@nomiclabs/hardhat-ethers": "^2.1.1",

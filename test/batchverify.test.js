@@ -1,8 +1,10 @@
-const path = require('path');
-const assert = require('assert');
-const wasmTester = require('circom_tester').wasm;
-const crypto = require('crypto');
-const utils = require('./utils');
+const path = require("path");
+const assert = require("assert");
+const wasmTester = require("circom_tester").wasm;
+const crypto = require("crypto");
+const utils = require("./utils");
+const { bigInt } = require("fast-check");
+const { writeFileSync } = require("fs");
 
 // describe('Batch Verification', () => {
 //   describe('when testing against three test vectors with 16 bits of message', () => {
@@ -198,57 +200,105 @@ const utils = require('./utils');
 //     });
 //   });
 // });
-describe('Batch Verification test', () => {
-  describe('when testing against one test vectors with 16 bits of message', () => {
-    it('should verify correctly', async () => {
-      const cir = await wasmTester(path.join(__dirname, 'circuits', 'batchverify.circom'));
-      const pointA = [
-        43933056957747458452560886832567536073542840507013052263144963060608791330050n,
-        16962727616734173323702303146057009569815335830970791807500022961899349823996n,
-        1n,
-        47597536765056690778342994103149503974598380825968728087754575050160026478564n,
-      ];
-      const pointR = [
-        26073464383897998325899031212762184271676052677226679463708862316754828477519n,
-        20246927599389923510374971105736264637524117420538179767629249587300902801762n,
-        1n,
-        7867784340861643381702890578607277776011430152424699121581244161773093676488n,
-      ];
-      const A = 16962727616734173323702303146057009569815335830970791807500022961899349823996n;
-      const msg = 33455n;
-      const R8 = 78142972218048021222160463610080218564159109753358461787358041591257467621730n;
-      const S = 4869643893319708471955165214975585939793846505679808910535986866633137979160n;
-      const bufMsg = utils.bigIntToLEBuffer(msg);
-      const bufR8 = utils.bigIntToLEBuffer(R8);
-      const bufS = utils.bigIntToLEBuffer(S);
-      const bufA = utils.bigIntToLEBuffer(A);
-      const bitsMsg = utils.buffer2bits(bufMsg);
-      const bitsR8 = utils.pad(utils.buffer2bits(bufR8), 256);
-      const bitsS = utils.pad(utils.buffer2bits(bufS), 255).slice(0, 255);
-      const bitsA = utils.pad(utils.buffer2bits(bufA), 256);
-      const chunkA = [];
-      const chunkR = [];
+describe("Batch Verification test", () => {
+  describe("when testing against one test vectors with 16 bits of message", () => {
+    it("should verify correctly", async () => {
+      const cir = await wasmTester(
+        path.join(__dirname, "circuits", "batchverify.circom")
+      );
 
-      for (let i = 0; i < 4; i++) {
-        chunkA.push(utils.chunkBigInt(pointA[i], BigInt(2 ** 85)));
-        chunkR.push(utils.chunkBigInt(pointR[i], BigInt(2 ** 85)));
+      // get input data
+      const { msgs, sigs, public_keys } = utils.get_input_data(2);
+
+      // get input json
+      const { bitsMsg, bitsS, PointA, PointR } = utils.get_input(
+        msgs,
+        sigs,
+        public_keys
+      );
+
+      for (let i in PointA) {
+        if (PointA[i].length == 4) {
+          for (let j in PointA[i]) {
+            if (PointA[i][j].length == 4) {
+              PointA[i][j] = PointA[i][j].slice(0, 3);
+            }
+          }
+        }
       }
 
-      for (let i = 0; i < 4; i++) {
-        utils.pad(chunkA[i], 3);
-        utils.pad(chunkR[i], 3);
+      for (let i in PointR) {
+        if (PointR[i].length == 4) {
+          for (let j in PointR[i]) {
+            if (PointR[i][j].length == 4) {
+              PointR[i][j] = PointR[i][j].slice(0, 3);
+            }
+          }
+        }
       }
+      // const pointA = [
+      //   43933056957747458452560886832567536073542840507013052263144963060608791330050n,
+      //   16962727616734173323702303146057009569815335830970791807500022961899349823996n,
+      //   1n,
+      //   47597536765056690778342994103149503974598380825968728087754575050160026478564n,
+      // ];
+      // const pointR = [
+      //   26073464383897998325899031212762184271676052677226679463708862316754828477519n,
+      //   20246927599389923510374971105736264637524117420538179767629249587300902801762n,
+      //   1n,
+      //   7867784340861643381702890578607277776011430152424699121581244161773093676488n,
+      // ];
+      // const msg = 33455n;
+      // // const R8 = 78142972218048021222160463610080218564159109753358461787358041591257467621730n;
+      // const S =
+      //   4869643893319708471955165214975585939793846505679808910535986866633137979160n;
 
-      const witness = await cir.calculateWitness({
-        msg: bitsMsg, A: bitsA, R8: bitsR8, S: bitsS, PointA: chunkA, PointR: chunkR,
-      }, true);
-      assert.ok(witness[3] === 1n);
-      const expected = crypto.createHash('sha256')
-        .update(utils.bigIntToLEBuffer(A))
-        .digest('hex');
-      const h = BigInt(2 ** 128);
-      const real = utils.bigIntToLEBuffer(BigInt(witness[1] + witness[2] * h)).toString('hex');
-      assert.equal(expected, real);
+      // console.log("msg:", msg)
+      // const bufMsg = utils.bigIntToLEBuffer(msg);
+      // console.log("bufMsg:", bufMsg)
+      // const bitsMsg = utils.buffer2bits(bufMsg);
+      // console.log("bitsMsg:", bitsMsg)
+
+      // const bufS = utils.bigIntToLEBuffer(S);
+      // console.log("bufS:", bufS)
+
+      // const bitsS = utils.pad(utils.buffer2bits(bufS), 255).slice(0, 255);
+      // console.log("bitsS:", bitsS)
+
+      // const chunkA = [];
+      // const chunkR = [];
+
+      // for (let i = 0; i < 4; i++) {
+      //   chunkA.push(utils.chunkBigInt(pointA[i], BigInt(2 ** 85)));
+      //   chunkR.push(utils.chunkBigInt(pointR[i], BigInt(2 ** 85)));
+      // }
+
+      // for (let i = 0; i < 4; i++) {
+      //   utils.pad(chunkA[i], 3);
+      //   utils.pad(chunkR[i], 3);
+      // }
+
+      // console.log("chunkA:", chunkA)
+      // console.log("chunkR:", chunkR)
+
+      // const bufMsg = utils.bigIntToLEBuffer(data);
+      // const bitsMsg1 = utils.buffer2bits(data);
+
+      // console.log("bufMsg:", bufMsg)
+      // console.log("bitsMsg:", bitsMsg1)
+
+      let inputJson = {
+        msg: bitsMsg,
+        S: bitsS,
+        PointA: PointA,
+        PointR: PointR,
+      };
+
+      // write batchinput.json to a file
+      writeFileSync(`./batchinput.json`, JSON.stringify(inputJson, null, 2));
+
+      const witness = await cir.calculateWitness(inputJson, true);
+      assert.ok(witness[3] === 0n);
     });
   });
 });

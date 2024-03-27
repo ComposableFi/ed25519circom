@@ -1,56 +1,85 @@
 pragma circom 2.0.0;
-include "./lt.circom";
 
-template ChunkedSub(k, base) {
+include "./range.circom";
+
+// Template for Chunked Binary Subtraction for chunks of 85 bits
+// k: Chunks count
+//
+// For a chunked subtraction of 3x85 bits chunks
+//
+// 1. Witness input
+//
+// a. a := [α, β, γ]
+// b. b := [δ, ε, ϝ]
+//
+// 2. Internal witnesses
+//
+// a. borrow := [
+//      0,
+//      !IsInRange85(α - δ),
+//      !IsInRange85(β - ε),
+//      !IsInRange85(γ - ϝ)
+//    ]
+//
+// 2. Computed witnesses
+//
+// a. out := [
+//      (borrow[1] * 2^85 + α - δ),
+//      (borrow[2] * 2^85 + β - ε - borrow[1]),
+//      (borrow[3] * 2^85 + γ - ϝ - borrow[2])
+//    ]
+// b. underflow := borrow[3]
+//
+// 3. Constraints
+//
+// a. for i, a[i] < 2^85 && b[i] < 2^85
+//
+// - Constraint `3.a` will assert that all inputs are in range.
+// - Note that the output will always be correct since the underflow flag
+// covers the entire range of potential outcomes from the subtraction
+// operation.
+template ChunkedSub85(k) {
+  assert(k > 0);
+
+  var power = 2 ** 85;
+
   signal input a[k];
   signal input b[k];
+
   signal output out[k];
   signal output underflow;
 
-  component unit0 = ModSub(base);
-  unit0.a <== a[0];
-  unit0.b <== b[0];
-  out[0] <== unit0.out;
+  component lta[k];
+  component ltb[k];
 
-  component unit[k - 1];
-  for (var i = 1; i < k; i++) {
-    unit[i - 1] = ModSubThree(base);
-    unit[i - 1].a <== a[i];
-    unit[i - 1].b <== b[i];
-    if (i == 1) {
-        unit[i - 1].c <== unit0.borrow;
-    } else {
-        unit[i - 1].c <== unit[i - 2].borrow;
-    }
-    out[i] <== unit[i - 1].out;
+  // range check the inputs
+  for (var i = 0; i < k; i++) {
+    lta[i] = IsInRange(85);
+    lta[i].in <== a[i];
+    lta[i].out === 1;
+
+    ltb[i] = IsInRange(85);
+    ltb[i].in <== b[i];
+    ltb[i].out === 1;
   }
-  underflow <== unit[k - 2].borrow;
-}
 
-template ModSub(base) {
-  signal input a;
-  signal input b;
-  signal output out;
-  signal output borrow;
-  component lt = LessThanBounded(base);
-  lt.in[0] <== a;
-  lt.in[1] <== b;
-  borrow <== lt.out;
-  out <== borrow * (1 << base) + a - b;
-}
+  signal borrow[k+1];
+  component range[k];
 
-template ModSubThree(base) {
-  signal input a;
-  signal input b;
-  signal input c;
-  assert(a - b - c + (1 << base) >= 0);
-  signal output out;
-  signal output borrow;
-  signal b_plus_c;
-  b_plus_c <== b + c;
-  component lt = LessThanBounded(base+1);
-  lt.in[0] <== a;
-  lt.in[1] <== b_plus_c;
-  borrow <== lt.out;
-  out <== borrow * (1 << base) + a - b_plus_c;
+  // the first iteration doesn't have a borrow
+  borrow[0] <== 0;
+
+  for (var i = 0; i < k; i++) {
+    // set the borrow for the next iteration, if out of range/underflow
+    range[i] = IsInRange(85);
+    range[i].in <== a[i] - b[i] - borrow[i];
+    borrow[i + 1] <== 1 - range[i].out;
+
+    // compute the expected value considering the borrows
+    out[i] <== borrow[i + 1] * power + a[i] - b[i] - borrow[i];
+  }
+
+  // the underflow will be returned only if the last iteration required a
+  // borrow
+  underflow <== borrow[k];
 }
