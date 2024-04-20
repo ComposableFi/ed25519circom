@@ -2,4 +2,4 @@ pragma circom 2.0.0;
 
 include "../../circuits/batchverify.circom";
 
-component main = BatchVerify(16, 2);
+component main {public [hash]} = BatchVerify(896, 1);

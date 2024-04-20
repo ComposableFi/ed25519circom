@@ -10,7 +10,42 @@ include "../node_modules/circomlib/circuits/comparators.circom";
 include "../node_modules/circomlib/circuits/gates.circom";
 
 // Ed25519 signature verification template.
-// - n : length of message (bytes).
+// - n : length of message (bits).
+
+/*
+MM for audit:
+Template: Ed25519Verifier
+Verifies an Ed25519 signature given a message, public key, and signature components.
+
+Parameters:
+- n: The length of the message in bits. Must be a multiple of 8.
+
+Inputs:
+- msg[n]: The message for which the signature is to be verified.
+- PointA[4][3]: The public key represented as a point on the elliptic curve, encoded in base 2^85 for efficient computation.
+- PointR[4][3]: The R component of the signature, also a point on the curve.
+- S[255]: The S component of the signature, represented as 255 bits.
+
+Outputs:
+- out: The output signal indicating whether the signature is valid (1) or not (0).
+
+Description:
+- The verifier checks that the provided points are valid, compresses the points, hashes the message along with the compressed points, and then performs scalar multiplication and point addition as per the Ed25519 verification algorithm. The result is compared with the expected value to determine the validity of the signature.
+
+Components:
+- PointCompress: Compresses the points 'PointA' and 'PointR' for inclusion in the hash.
+- Sha512: Hashes the compressed points and the message.
+- ScalarMul: Performs scalar multiplication of the provided points with the scalar values derived from the hash and the signature.
+- PointAdd: Adds points on the elliptic curve.
+- PointEqual: Compares two points for equality.
+
+Constraints:
+- The message must contain valid bits.
+- The length of the message 'n' must be a multiple of 8.
+
+Note: The template assumes that the inputs are provided in a valid and correct format, including the public key and signature components. The caller is responsible for ensuring the validity of these inputs.
+*/
+
 template Ed25519Verifier(n) {
   // Ensure n is a multiple of 8
   assert(n % 8 == 0);
@@ -120,6 +155,32 @@ template Ed25519Verifier(n) {
 
   out <== equal.out;
 }
+
+/*
+MM for audit:
+Template: PointEqual
+Compares two points on an elliptic curve to check if they are equal.
+
+Inputs:
+- p[3][3], q[3][3]: The two points to be compared, each with 3 coordinates.
+
+Outputs:
+- out: The output signal indicating if the points are equal (1) or not (0).
+
+Description:
+- The template multiplies corresponding coordinates of the points with each other and applies modulus operation to bring them within the field defined by the curve's prime modulus.
+- It then checks for equality of the resulting coordinates to determine if the two points are the same.
+
+Components:
+- ChunkedMul: Used to multiply coordinates of the points.
+- ModulusWith25519Chunked51: Applies modulus operation to the products of coordinates.
+- IsEqual: Checks if two values are equal.
+
+Constraints:
+- The coordinates of the points must be valid and within the range defined by the curve's parameters.
+
+Note: The template assumes the points are provided in a valid format and represent points on the curve. The caller is responsible for ensuring the validity of these points.
+*/
 
 template PointEqual() {
   signal input p[3][3];

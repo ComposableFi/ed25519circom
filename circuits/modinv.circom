@@ -6,6 +6,33 @@ include "./utils.circom";
 include "./lt.circom";
 
 // Define the BigModInv template
+
+/*
+MM for audit:
+Template: BigModInv
+Performs the modular inverse operation for large numbers divided into chunks. The modular inverse of a number 'a' modulo 'm' is the number 'a_inv' such that (a * a_inv) % m = 1. This operation is crucial in cryptographic algorithms for operations like RSA decryption and ECC.
+
+Inputs:
+- in[3]: The input signal representing the number for which the modular inverse is to be calculated. The number is divided into 3 chunks for efficient processing.
+
+Outputs:
+- out[3]: The output signal representing the modular inverse of the input number, also divided into 3 chunks.
+
+Description:
+- The input number is divided into chunks, and the modular inverse is computed with respect to a predefined prime modulus 'p', also represented in chunks.
+- The algorithm ensures that the input number is within a valid range and non-negative.
+- The computed modular inverse is validated through a series of checks to ensure it is within the expected range and satisfies the modular inverse property when multiplied by the input number.
+
+Constraints:
+- The input signal must be non-negative and within the specified range. These constraints are typically enforced off-circuit for efficiency.
+- The result of multiplying the input number by its computed modular inverse, followed by a modulus operation, must yield 1 for the first chunk and 0 for the remaining chunks, validating the correctness of the modular inverse.
+
+Components:
+- IsInRange: Ensures the computed modular inverse is within the valid range.
+- ChunkedMul: Multiplies the input number by its computed modular inverse to verify the modular inverse property.
+- ModulusWith25519Chunked51: Performs the modulus operation to verify that (input * inverse) modulo the prime 'p' equals 1.
+*/
+
 template BigModInv() {
   // Define input signal representing the element for which we want to find the modular inverse
   signal input in[3];
@@ -13,6 +40,10 @@ template BigModInv() {
   signal output out[3];
   // Check if input values are non-negative and within a valid range
   for (var i = 0; i < 3; i++) {
+    // this assertion is applied off-circuit to enhance test robustness. the
+    // output signal is constrained to fall within the designated field since
+    // the modulo multiplication ensures the anticipated relationship is
+    // maintained.
     assert(in[i] >= 0);
   }
 
@@ -21,7 +52,7 @@ template BigModInv() {
 
   // Calculate the modular inverse of 'in' modulo 'p' using a custom function 'mod_inv'
   // The result is stored in the 'inv' array
-  var inv[100] = mod_inv(85, 3, in, p);
+  var inv[100] = mod_inv(in, p);
 
   // Copy the calculated modular inverse to the 'out' signal
   for (var i = 0; i < 3; i++) {

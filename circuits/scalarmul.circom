@@ -2,6 +2,20 @@ pragma circom 2.0.0;
 include "point-addition.circom";
 
 // Template for a multiplexer with 2 inputs and 4 output signals
+
+/*
+MM for audit:
+Template: Multiplexor2
+A simple multiplexer with 2 inputs and 4 output signals, allowing selection between two sets of points based on a control signal.
+
+Inputs:
+- sel: A binary input signal used for selecting between the two input sets. Should be 0 or 1.
+- in[2][4][3]: Two sets of points, each consisting of 4 points with 3 coordinates each. The points should be valid and pre-validated by the caller.
+
+Outputs:
+- out[4][3]: The selected set of points based on the 'sel' input. Outputs one of the input sets verbatim.
+*/
+
 template Multiplexor2() {
     // Input signal for selecting the input (should be 0 or 1)
     signal input sel;
@@ -24,6 +38,30 @@ template Multiplexor2() {
 }
 
 // Template for bit element multiplication with point doubling and addition
+
+/*
+MM for audit:
+Template: BitElementMulAny
+Performs bit-element multiplication which involves point doubling and addition based on a selection signal.
+
+Inputs:
+- sel: A binary signal dictating the operation. 0 for doubling, 1 for addition.
+- dblIn[4][3]: Input points for the doubling operation.
+- addIn[4][3]: Input points for the addition operation.
+
+Outputs:
+- dblOut[4][3]: Result of the point doubling operation.
+- selectOut[4][3]: Result of the selected operation (either doubling or addition).
+
+Components:
+- doubler: Component for point doubling.
+- adder: Component for point addition.
+- selector: Multiplexor for selecting the result based on 'sel' input.
+
+Description:
+- The template orchestrates point doubling and addition operations based on the input selection signal. The 'dblIn' points are always doubled, and the 'addIn' points are added only if 'sel' is 1. The result of the operation indicated by 'sel' is then outputted.
+*/
+
 template BitElementMulAny() {
     // Input signal for selecting the operation (should be 0 for doubling, 1 for addition)
     signal input sel;
@@ -91,6 +129,30 @@ template BitElementMulAny() {
 }
 
 // Template for scalar multiplication of a point
+
+/*
+MM for audit:
+Template: ScalarMul
+Performs scalar multiplication of a point on an elliptic curve using the double-and-add method.
+
+Inputs:
+- s[255]: A 255-bit scalar value.
+- P[4][3]: A point on the curve to be multiplied by 's'. The point must be valid and pre-validated by the caller.
+
+Outputs:
+- sP[4][3]: The result of scalar multiplication 'sP', where 'P' is multiplied by the scalar 's'.
+
+Description:
+- The template iteratively performs point doubling and addition based on each bit of the scalar 's'. Starting from the least significant bit of 's', the template doubles the point and conditionally adds the original point based on the bit value. This process is repeated for each bit of 's' to obtain the final result 'sP'.
+- The final operation is conditional based on the most significant bit of 's', using a multiplexer to select between the last doubled point and the result of the final addition.
+
+Components:
+- bits[]: An array of `BitElementMulAny` components used to perform iterative doubling and conditional addition.
+- sub_x, sub_t: Components for subtracting 'P' from the prime 'p' for the final addition operation.
+- finaladder: Component for the final point addition operation.
+- lastSel: A multiplexer for selecting the final operation based on the most significant bit of 's'.
+*/
+
 template ScalarMul(){
     // Input signal for the scalar value 's' (should be a 255-bit scalar)
     signal input s[255];
@@ -131,13 +193,13 @@ template ScalarMul(){
     // Prime 'p' for point addition
     var prime_p[3] = [38685626227668133590597613, 38685626227668133590597631, 38685626227668133590597631];
     // Subtract 'P' from 'p' for the final addition
-    component sub_x = ChunkedSub(3, 85);
+    component sub_x = ChunkedSub85(3);
     for(i=0;i<3;i++){
         sub_x.a[i] <== prime_p[i];
         sub_x.b[i] <== P[0][i];
     }
     // Subtract 'P' from 'p' for the final addition
-    component sub_t = ChunkedSub(3, 85);
+    component sub_t = ChunkedSub85(3);
     for(i=0;i<3;i++){
         sub_t.a[i] <== prime_p[i];
         sub_t.b[i] <== P[3][i];
@@ -158,7 +220,7 @@ template ScalarMul(){
     // Selector for the last operation (doubling or addition)
     component lastSel = Multiplexor2();
     s[0] ==> lastSel.sel;
-    
+
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 4; j++) {
             finaladder.R[j][i] ==> lastSel.in[0][j][i];
